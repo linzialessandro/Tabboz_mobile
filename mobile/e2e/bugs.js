@@ -176,6 +176,96 @@ async function assertSystemBack(session) {
     await page.locator('.dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
 }
 
+async function assertPinnedActions(session) {
+    const page = session.page;
+
+    async function dismissMessageBoxes() {
+        for (let k = 0; k < 4; k++) {
+            const labeled = page.locator('#tm-overlays .window.messagebox button', { hasText: /^(OK|Sì|Si)$/i }).first();
+            const fallback = page.locator('#tm-overlays .window.messagebox button.control1, #tm-overlays .window.messagebox button.control6').first();
+            const btn = (await labeled.isVisible().catch(() => false)) ? labeled : fallback;
+            if (!(await btn.isVisible().catch(() => false))) break;
+            await page.waitForTimeout(450);
+            await btn.tap();
+            await page.waitForTimeout(150);
+        }
+    }
+
+    async function assertButtonPinned(windowSelector, textMatch, label) {
+        const win = page.locator(windowSelector);
+        await win.waitFor({ state: 'visible' });
+        const btn = win.locator('button', { hasText: textMatch }).first();
+        await btn.waitFor({ state: 'visible' });
+        const check = await btn.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const inViewport = r.width > 0 && r.height > 0
+                && r.top >= -1 && r.bottom <= window.innerHeight + 1
+                && r.left >= -1 && r.right <= window.innerWidth + 1;
+            const hit = inViewport ? document.elementFromPoint(cx, cy) : null;
+            return {
+                text: (el.innerText || '').replace(/\s+/g, ' ').trim(),
+                rect: {
+                    top: Math.round(r.top),
+                    bottom: Math.round(r.bottom),
+                    left: Math.round(r.left),
+                    right: Math.round(r.right),
+                    width: Math.round(r.width),
+                    height: Math.round(r.height)
+                },
+                viewport: { width: window.innerWidth, height: window.innerHeight },
+                inViewport,
+                hitOk: Boolean(hit && (hit === el || el.contains(hit)))
+            };
+        });
+        assert.ok(
+            check.inViewport && check.hitOk,
+            label + ' must be inside viewport and hittable: ' + JSON.stringify(check)
+        );
+    }
+
+    async function closeToDashboard(subSelector, parentSelector) {
+        await page.locator(subSelector + ' .control61536').tap();
+        await page.waitForFunction((sel) => !document.querySelector(sel), subSelector);
+        await dismissMessageBoxes();
+        if (parentSelector && await page.locator(parentSelector).count()) {
+            await page.locator(parentSelector).waitFor({ state: 'visible' });
+            await page.locator(parentSelector + ' .control61536').tap();
+            await page.waitForFunction((sel) => !document.querySelector(sel), parentSelector);
+            await dismissMessageBoxes();
+        }
+        await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
+    }
+
+    // 1. Negozi -> Zoccolaro -> .window.dlg-81 "Compra"
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Negozi' }).tap();
+    await dismissMessageBoxes();
+    await page.locator('.window.dlg-8').waitFor({ state: 'visible' });
+    await page.locator('.window.dlg-8 button', { hasText: 'Zoccolaro' }).tap();
+    await dismissMessageBoxes();
+    await assertButtonPinned('.window.dlg-81', 'Compra', 'Zoccolaro Compra');
+    await closeToDashboard('.window.dlg-81', '.window.dlg-8');
+
+    // 2. Tipa -> /Cerca nuova/ -> .window.dlg-91 "Ci provo"
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Tipa' }).tap();
+    await dismissMessageBoxes();
+    await page.locator('.window.dlg-9').waitFor({ state: 'visible' });
+    await page.locator('.window.dlg-9 button', { hasText: /Cerca nuova/ }).tap();
+    await dismissMessageBoxes();
+    await assertButtonPinned('.window.dlg-91', 'Ci provo', 'Cerca Tipa Ci provo');
+    await closeToDashboard('.window.dlg-91', '.window.dlg-9');
+
+    // 3. Scooter -> Concessionario -> .window.dlg-70 "Conferma"
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Scooter' }).tap();
+    await dismissMessageBoxes();
+    await page.locator('.window.dlg-7').waitFor({ state: 'visible' });
+    await page.locator('.window.dlg-7 button', { hasText: 'Concessionario' }).tap();
+    await dismissMessageBoxes();
+    await assertButtonPinned('.window.dlg-70', 'Conferma', 'Concessionario Conferma');
+    await closeToDashboard('.window.dlg-70', '.window.dlg-7');
+}
+
 (async () => {
     clearShots();
     let browser;
@@ -217,6 +307,11 @@ async function assertSystemBack(session) {
         });
         assert.ok(nameHit.name.w > 0 && nameHit.name.h > 0, 'dashboard name has no box');
         assert.strictEqual(nameHit.overlap, false, 'save button covers the name ' + JSON.stringify(nameHit));
+
+        // After the pristine save-panel identity checks: opening Cerca nuova
+        // advances the calendar from 30/9 to 1/10, which would look like the
+        // old "invented 1/10" bug if this ran first.
+        await assertPinnedActions(phone);
 
         await phone.page.locator('button', { hasText: 'Scuola' }).tap();
         const studia = phone.page.locator('button', { hasText: 'Studia' });
@@ -348,6 +443,7 @@ async function assertSystemBack(session) {
 
         const land = await boot(browser, 844, 390);
         await assertSystemBack(land);
+        await assertPinnedActions(land);
         await land.page.locator('.dashboard-nav-grid button').nth(7).waitFor();
         const nav = await land.page.locator('.dashboard-nav-grid button').evaluateAll((buttons) => {
             return buttons.map((b) => {
@@ -363,6 +459,7 @@ async function assertSystemBack(session) {
 
         const shortPortrait = await boot(browser, 360, 640);
         await assertSystemBack(shortPortrait);
+        await assertPinnedActions(shortPortrait);
         await shortPortrait.page.locator('.dashboard-nav-grid button').nth(7).waitFor();
         const shortHits = await shortPortrait.page.evaluate(() => {
             const buttons = [

@@ -433,11 +433,31 @@ button:active, input[type="button"]:active {
     color: #b45309;
 }
 
+.window:not(.messagebox):not(.save-modal-window) .window-body:has(> .mobile-bottom-bar) {
+    overflow: hidden;
+    padding-bottom: 0;
+}
+
+.window:not(.messagebox):not(.save-modal-window) .window-body:has(> .mobile-bottom-bar) > :not(.mobile-bottom-bar) {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .mobile-bottom-bar {
     display: flex;
     gap: 10px;
     width: 100%;
-    margin-top: 12px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background: #d8dede;
+    z-index: 2;
+    margin-top: 8px;
+    padding-top: 8px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
 }
 
 .mobile-bottom-bar button {

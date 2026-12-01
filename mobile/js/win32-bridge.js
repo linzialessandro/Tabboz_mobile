@@ -668,6 +668,7 @@
         }
 
         ui.ensureDismissable(win, hWnd);
+        if (typeof ui.pinBottomBar === 'function') ui.pinBottomBar(win);
 
         freeWindowControls(hWnd);
         if (!silentFlush) {
