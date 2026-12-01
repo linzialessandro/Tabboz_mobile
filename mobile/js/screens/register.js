@@ -38,6 +38,9 @@
 
     TM.transformDialog = function transformDialog(win, hWnd, dialogNum) {
         TM.resolveTransformer(dialogNum)(win, hWnd);
+        if (TM.ui && typeof TM.ui.pinBottomBar === 'function') {
+            TM.ui.pinBottomBar(win);
+        }
     };
 
     TM.registeredDialogIds = function registeredDialogIds() {

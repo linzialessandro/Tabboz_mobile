@@ -316,7 +316,22 @@
     function replaceBody(body, container) {
         body.innerHTML = '';
         body.appendChild(container);
+        if (container && container.querySelectorAll) {
+            container.querySelectorAll('.mobile-bottom-bar').forEach((bar) => {
+                if (bar.parentNode !== body) body.appendChild(bar);
+            });
+        }
         return container;
+    }
+
+    function pinBottomBar(win) {
+        const body = getBody(win);
+        if (!body || !body.querySelectorAll) return;
+        const bars = body.querySelectorAll('.mobile-bottom-bar');
+        if (!bars.length) return;
+        bars.forEach((bar) => {
+            if (bar.parentNode !== body) body.appendChild(bar);
+        });
     }
 
     function bindSelectCard(card, { listSelector, selectedClass, onSelect }) {
@@ -365,6 +380,7 @@
         statsBar,
         bottomBar,
         replaceBody,
+        pinBottomBar,
         bindSelectCard
     };
 })(window.TabbozMobile = window.TabbozMobile || {});
