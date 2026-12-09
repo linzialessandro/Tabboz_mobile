@@ -189,6 +189,25 @@ async function assertPinnedActions(session) {
             await btn.tap();
             await page.waitForTimeout(150);
         }
+        const eventSelector = [100, 101, 102, 103, 104, 105, 106, 107]
+            .map((n) => '#screen .window.active-window.dlg-' + n)
+            .join(', ');
+        for (let k = 0; k < 3; k++) {
+            const eventWin = page.locator(eventSelector).first();
+            if (!(await eventWin.isVisible().catch(() => false))) break;
+            const continua = eventWin.locator('button.control1').first();
+            const close = eventWin.locator('.control61536').first();
+            const btn = (await continua.isVisible().catch(() => false)) ? continua : close;
+            if (!(await btn.isVisible().catch(() => false))) break;
+            await page.waitForTimeout(450);
+            await btn.tap();
+            await page.waitForTimeout(150);
+            await page.waitForFunction(
+                (sel) => !document.querySelector(sel),
+                eventSelector,
+                { timeout: 3000 }
+            ).catch(() => {});
+        }
     }
 
     async function assertButtonPinned(windowSelector, textMatch, label) {
