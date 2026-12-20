@@ -147,6 +147,27 @@
 
         const statsCol = document.createElement('div');
         statsCol.className = 'dashboard-stats-col';
+        let figMeterFill = null;
+        let repMeterFill = null;
+        let stuMeterFill = null;
+
+        function buildMeterCard(labelHtml, valueEl, meterClass) {
+            const row = document.createElement('div');
+            row.className = 'stat-card stat-meter-card';
+            const top = document.createElement('div');
+            top.className = 'stat-card-top';
+            top.innerHTML = '<span class="stat-label">' + labelHtml + '</span>';
+            top.appendChild(valueEl);
+            const track = document.createElement('div');
+            track.className = 'stat-meter-track';
+            const fill = document.createElement('div');
+            fill.className = 'stat-meter-fill ' + meterClass;
+            track.appendChild(fill);
+            row.appendChild(top);
+            row.appendChild(track);
+            return { row, fill };
+        }
+
         if (soldiEl) {
             resetElement(soldiEl);
             const row = document.createElement('div'); row.className = 'stat-card stat-soldi';
@@ -156,24 +177,21 @@
         }
         if (figositaEl) {
             resetElement(figositaEl);
-            const row = document.createElement('div'); row.className = 'stat-card';
-            row.innerHTML = '<span class="stat-label">⭐ Figosità:</span>';
-            row.appendChild(figositaEl);
-            statsCol.appendChild(row);
+            const built = buildMeterCard('⭐ Figosità:', figositaEl, 'stat-meter-fig');
+            figMeterFill = built.fill;
+            statsCol.appendChild(built.row);
         }
         if (reputazioneEl) {
             resetElement(reputazioneEl);
-            const row = document.createElement('div'); row.className = 'stat-card';
-            row.innerHTML = '<span class="stat-label">👑 Reputazione:</span>';
-            row.appendChild(reputazioneEl);
-            statsCol.appendChild(row);
+            const built = buildMeterCard('👑 Reputazione:', reputazioneEl, 'stat-meter-rep');
+            repMeterFill = built.fill;
+            statsCol.appendChild(built.row);
         }
         if (studioEl) {
             resetElement(studioEl);
-            const row = document.createElement('div'); row.className = 'stat-card';
-            row.innerHTML = '<span class="stat-label">🎓 Studio:</span>';
-            row.appendChild(studioEl);
-            statsCol.appendChild(row);
+            const built = buildMeterCard('🎓 Studio:', studioEl, 'stat-meter-stu');
+            stuMeterFill = built.fill;
+            statsCol.appendChild(built.row);
         }
         if (scooterEl) {
             resetElement(scooterEl);
@@ -357,6 +375,21 @@
 
             rankPill.textContent = rank.badge + ' ' + rank.title + ' · 🪪 Patente';
             rankPill.style.setProperty('--rank-accent', rank.color);
+            if (figMeterFill) {
+                const figVal = Math.max(0, Math.min(100, Number(stats.figosita) || 0));
+                figMeterFill.style.width = figVal + '%';
+            }
+            if (repMeterFill) {
+                const repVal = Math.max(0, Math.min(100, Number(stats.reputazione) || 0));
+                repMeterFill.style.width = repVal + '%';
+            }
+            if (stuMeterFill) {
+                const stuVal = Math.max(0, Math.min(100, Number(stats.studio) || 0));
+                stuMeterFill.style.width = stuVal + '%';
+                stuMeterFill.classList.toggle('meter-low', stuVal < 40);
+                stuMeterFill.classList.toggle('meter-mid', stuVal >= 40 && stuVal < 60);
+                stuMeterFill.classList.toggle('meter-high', stuVal >= 60);
+            }
             updateSfidaBanner(rank);
 
             if (emitDeltas && prevSnapshot) {
@@ -505,18 +538,28 @@
         const img = body.querySelector('img.control202') || body.querySelector('img');
         const container = document.createElement('div');
         container.className = 'mobile-screen-container mobile-splash-view';
-        container.style.cssText = 'display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 80vh; gap: 24px; cursor: pointer; text-align: center;';
 
         if (img) {
             resetElement(img);
-            img.style.cssText = 'max-width: 90%; max-height: 55vh; object-fit: contain; border-radius: 16px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4); background: #ffffff; cursor: pointer;';
-            container.appendChild(img);
+            const windowCard = document.createElement('div');
+            windowCard.className = 'splash-window-card';
+
+            const windowBar = document.createElement('div');
+            windowBar.className = 'splash-window-bar';
+            windowBar.innerHTML = '<span class="splash-window-title">TABBOZ SIMULATOR \'97</span><span class="splash-window-box" aria-hidden="true"></span>';
+
+            const artBezel = document.createElement('div');
+            artBezel.className = 'splash-art-bezel';
+            artBezel.appendChild(img);
+
+            windowCard.appendChild(windowBar);
+            windowCard.appendChild(artBezel);
+            container.appendChild(windowCard);
         }
 
         const startBtn = document.createElement('button');
-        startBtn.className = 'dlg_item control202 mobile-btn primary';
+        startBtn.className = 'dlg_item control202 mobile-btn primary splash-start-btn';
         startBtn.setAttribute('data-class', 'BorBtn');
-        startBtn.style.cssText = 'font-size: 18px; font-weight: 800; padding: 16px 32px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); width: 85%; max-width: 320px; cursor: pointer;';
         startBtn.innerHTML = '⚡ TOCCA PER GIOCARE ⚡';
 
         attachButtonHandler(startBtn, 202, hWnd);

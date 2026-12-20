@@ -1,14 +1,17 @@
-/* Tabboz Mobile — scuola, disco, famiglia, compagnia, tipa */
+/* Tabboz Mobile — scuola, disco, famiglia, compagnia, tipa (Milano '97 Remastered) */
+
 /* Scuola Modern View */
 .scuola-hero-card {
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
     background: #ffffff;
     display: flex;
     justify-content: center;
-    border: 2px solid #b0c2c2;
+    border: 2px solid var(--ink);
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .scuola-hero-card canvas,
@@ -16,6 +19,7 @@
     width: 100% !important;
     max-height: 180px !important;
     object-fit: cover !important;
+    image-rendering: pixelated;
 }
 
 .scuola-subject-list {
@@ -23,52 +27,60 @@
     flex-direction: column;
     gap: 6px;
     width: 100%;
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
     padding: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    box-sizing: border-box;
 }
 
 .scuola-subject-card {
     display: flex;
     align-items: center;
     padding: 10px 12px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card-alt);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light);
     gap: 12px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background 0.1s ease;
     user-select: none;
     -webkit-user-select: none;
 }
 
 .scuola-subject-card.selected {
-    background: #e6f7f7 !important;
-    border-color: #008080 !important;
-    box-shadow: 0 2px 8px rgba(0, 128, 128, 0.18);
+    background: #FFF3B0 !important;
+    border-color: var(--ink) !important;
+    border-left: 6px solid var(--titlebar-start) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard);
 }
 
 .scuola-subject-card .subject-name {
     flex: 1;
-    font-size: 15px;
+    font-family: var(--font-pixel);
+    font-size: 14px;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink);
     cursor: pointer;
 }
 
 .scuola-subject-card.selected .subject-name {
-    color: #005a5a;
+    color: var(--titlebar-start);
 }
 
 .scuola-subject-card .subject-grade-badge {
-    font-size: 14px;
-    font-weight: 800;
-    color: #004d4d;
-    background: #ffffff;
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--bg-card);
     padding: 4px 10px;
-    border-radius: 6px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light);
 }
 
 /* Keep Studia / Minaccia / Corrompi on screen; the subject list scrolls. */
@@ -104,26 +116,40 @@
     width: 100% !important;
     height: 48px !important;
     min-height: 48px !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-sm) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
 }
 
 .btn-scuola-action {
-    background: #ffffff !important;
-    color: #004d4d !important;
-    border: 1.5px solid #99c2c2 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .btn-scuola-action:active {
-    background: #e2eeee !important;
-    transform: scale(0.97);
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .btn-studia {
-    background: linear-gradient(135deg, #ffffff 0%, #edf7f7 100%) !important;
-    font-weight: 800 !important;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
+    color: #ffffff !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), var(--shadow-hard) !important;
+    font-weight: 700 !important;
+}
+
+.btn-studia:active {
+    background: var(--titlebar-start) !important;
+    color: #ffffff !important;
 }
 
 
@@ -139,32 +165,41 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #ffffff;
-    border-radius: 10px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
     padding: 10px 12px;
-    border: 2px solid transparent;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     cursor: pointer;
-    font-size: 14px;
+    font-family: var(--font-pixel);
+    font-size: 13px;
     font-weight: 700;
-    color: #1f2937;
-    transition: all 0.15s ease;
+    color: var(--ink);
+    transition: transform 0.06s ease, background 0.1s ease;
+}
+
+.disco-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
 }
 
 .disco-card.selected {
-    background: #e6f7f7;
-    border-color: #008080;
-    color: #005a5a;
+    background: #FFF3B0;
+    border-color: var(--ink);
+    border-left: 6px solid var(--titlebar-start);
+    color: var(--ink);
 }
 
 .disco-desc-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
     padding: 12px 14px;
+    font-family: var(--font-body);
     font-size: 14px;
     line-height: 1.45;
-    color: #374151;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    color: var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     min-height: 60px;
 }
 
@@ -184,25 +219,38 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.famiglia-actions-list button:active,
+.compagnia-actions-list button:active,
+.tipa-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .compagnia-hero-card,
 .tipa-hero-card {
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
     background: #ffffff;
     display: flex;
     justify-content: center;
-    border: 2px solid #b0c2c2;
+    border: 2px solid var(--ink);
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .compagnia-hero-card img,
@@ -210,11 +258,22 @@
     width: 100% !important;
     max-height: 200px !important;
     object-fit: cover !important;
+    image-rendering: pixelated;
 }
 
 .btn-danger {
-    color: #b91c1c !important;
-    border-color: #fca5a5 !important;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson)) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
+    text-shadow: none !important;
+}
+
+.btn-danger:active {
+    background: var(--accent-crimson) !important;
+    color: #ffffff !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 
@@ -225,37 +284,40 @@
     gap: 12px !important;
     padding: 12px 14px 32px 14px !important;
     width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 .pagella-result-card {
-    background: #f0fdfa !important;
-    border: 1.5px solid #99f6e4 !important;
-    border-radius: 12px !important;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold)) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-md) !important;
     padding: 14px 16px !important;
     text-align: center !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard) !important;
 }
 
 .pagella-result-label {
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    color: #0f766e !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: var(--ink-muted) !important;
     text-transform: uppercase !important;
     margin-bottom: 4px !important;
 }
 
 .pagella-result-text {
+    font-family: var(--font-pixel) !important;
     font-size: 16px !important;
-    font-weight: 800 !important;
-    color: #115e59 !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
 }
 
 .pagella-grades-card {
-    background: #ffffff !important;
-    border-radius: 14px !important;
-    padding: 12px 16px !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06) !important;
-    border: 1px solid #e2e8f0 !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 12px 14px !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 6px !important;
@@ -266,11 +328,13 @@
     align-items: center !important;
     justify-content: space-between !important;
     padding: 8px 10px !important;
-    border-radius: 8px !important;
-    background: #f8fafc !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card-alt) !important;
+    border: 1px solid var(--bevel-dark) !important;
+    font-family: var(--font-body) !important;
     font-size: 14px !important;
-    font-weight: 600 !important;
-    color: #1f2937 !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
 }
 
 .pagella-subject-name {
@@ -278,12 +342,15 @@
 }
 
 .pagella-grade-val {
-    font-weight: 800 !important;
-    font-size: 15px !important;
-    color: #008080 !important;
-    background: #e0f2fe !important;
+    font-family: var(--font-pixel) !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    font-variant-numeric: tabular-nums !important;
+    color: #ffffff !important;
+    background: var(--titlebar-start) !important;
+    border: 1px solid var(--ink) !important;
     padding: 2px 10px !important;
-    border-radius: 6px !important;
+    border-radius: var(--radius-sm) !important;
 }
 
 
@@ -291,13 +358,15 @@
 .cerca-tipa-hero-card,
 .picche-hero-card {
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
     background: #ffffff;
     display: flex;
     justify-content: center;
-    border: 2px solid #b0c2c2;
+    border: 2px solid var(--ink);
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .cerca-tipa-hero-card img,
@@ -305,18 +374,21 @@
     width: 100% !important;
     max-height: 220px !important;
     object-fit: contain !important;
-    background: #f8fafc;
+    image-rendering: pixelated;
+    background: #ffffff;
 }
 
 .picche-header-badge {
-    background: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
+    background: var(--accent-crimson);
+    color: #ffffff;
+    border: 2px solid var(--ink);
     padding: 8px 16px;
-    border-radius: 20px;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard);
+    font-family: var(--font-pixel);
     font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -325,56 +397,65 @@
 .picche-hero-card {
     width: 100%;
     max-width: 220px;
-    border-radius: 16px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard-lg);
     background: #ffffff;
     display: flex;
     justify-content: center;
-    border: 2px solid #fca5a5;
+    border: 2px solid var(--ink);
+    border-top: 5px solid var(--accent-crimson);
     padding: 10px;
 }
 
 .picche-hero-card img {
     max-height: 150px !important;
     object-fit: contain !important;
+    image-rendering: pixelated;
 }
 
 .cerca-tipa-stats-card,
 .due-donne-desc-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     display: flex;
     flex-direction: column;
     gap: 8px;
+    font-family: var(--font-body);
+    color: var(--ink);
 }
 
 .picche-desc-card {
     width: 100%;
-    background: #fff5f5;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
     padding: 16px;
-    border-left: 5px solid #ef4444;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid var(--accent-crimson);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     display: flex;
     flex-direction: column;
     gap: 8px;
     text-align: left;
+    box-sizing: border-box;
 }
 
 .picche-quote-label {
+    font-family: var(--font-pixel);
     font-size: 12px;
     text-transform: uppercase;
-    font-weight: 800;
-    color: #991b1b;
+    font-weight: 700;
+    color: var(--accent-crimson);
 }
 
 .picche-quote-text {
-    font-size: 16px !important;
+    font-family: var(--font-body) !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
-    color: #1f2937 !important;
+    color: var(--ink) !important;
     line-height: 1.5 !important;
     font-style: italic !important;
 }
@@ -382,24 +463,35 @@
 .picche-action-btn {
     width: 100% !important;
     height: 52px !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
-    background: #dc2626 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson)) !important;
     color: #ffffff !important;
-    border-radius: 12px !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.picche-action-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .tipa-stat-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 14px;
+    font-family: var(--font-pixel);
+    font-size: 13px;
     font-weight: 700;
-    color: #1f2937;
-    background: #fdf2f8;
+    color: var(--ink);
+    background: var(--bg-card-alt);
     padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid #fbcfe8;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--bevel-dark);
 }
 
 .due-donne-header-card {
@@ -409,14 +501,16 @@
 
 .due-donne-badge {
     display: inline-block;
-    background: #fef3c7;
-    color: #92400e;
-    font-weight: 800;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold));
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-weight: 700;
     font-size: 13px;
     padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid #fde68a;
-    letter-spacing: 0.5px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-hard);
+    letter-spacing: 0.4px;
 }
 
 .due-donne-actions-list {
@@ -430,13 +524,20 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
 }
 
-
+.due-donne-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
+}

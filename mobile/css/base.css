@@ -1,17 +1,45 @@
-/* Tabboz Mobile — shell, chrome, shared components, save manager */
+/* Tabboz Mobile — Milano '97 Remastered (Neo-Win95 Tactile Handheld) */
 /*
+ * Core shell, chrome, shared components, save manager, and share modal.
  * Per-dialog visuals live in home.css, life.css, shops.css, jobs.css, phone.css.
  * Win32 control IDs and game logic stay in JS/C.
  */
+
+:root {
+    --bg-desktop: #007373;
+    --bg-surface: #DCD8CE;
+    --bg-card: #F4F1E8;
+    --bg-card-alt: #EAE5D9;
+    --titlebar-start: #0B1F6B;
+    --titlebar-end: #1E4DB7;
+    --accent-gold: #F5C518;
+    --accent-gold-deep: #C49000;
+    --accent-crimson: #C82333;
+    --accent-teal: #007373;
+    --accent-green: #1E7E34;
+    --ink: #141A21;
+    --ink-muted: #4A525D;
+    --bevel-light: rgba(255, 255, 255, 0.88);
+    --bevel-dark: #8E8A80;
+    --shadow-hard: 2px 2px 0 #141A21;
+    --shadow-hard-lg: 3px 3px 0 #141A21;
+    --shadow-modal: 4px 4px 0 #141A21;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --font-pixel: "Pixelated MS Sans Serif", Tahoma, "MS Sans Serif", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
 html, body {
     margin: 0;
     padding: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: #004d4d;
+    background-color: var(--bg-desktop);
+    color: var(--ink);
     -webkit-tap-highlight-color: transparent;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-body);
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
@@ -29,7 +57,7 @@ html, body {
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    background-color: #004d4d;
+    background-color: var(--bg-desktop);
     position: relative;
     z-index: 0;
     isolation: isolate;
@@ -64,7 +92,7 @@ html, body {
     pointer-events: auto !important;
     position: absolute !important;
     inset: 0 !important;
-    background: rgba(0, 0, 0, 0.5) !important;
+    background: rgba(11, 20, 32, 0.62) !important;
     z-index: 1 !important;
 }
 
@@ -84,7 +112,7 @@ html, body {
     border-radius: 0 !important;
     display: none;
     flex-direction: column;
-    background: #d8dede;
+    background: var(--bg-surface);
     border: none !important;
     box-shadow: none !important;
     overflow: hidden;
@@ -106,14 +134,15 @@ html, body {
     width: min(92vw, 360px) !important;
     max-width: min(92vw, 360px) !important;
     max-height: calc(100dvh - 32px) !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75) !important;
-    border-radius: 12px !important;
-    border: 2px solid #008080 !important;
-    background: #ffffff !important;
+    box-shadow: var(--shadow-modal) !important;
+    border-radius: var(--radius-md) !important;
+    border: 2px solid var(--ink) !important;
+    background: var(--bg-surface) !important;
     overflow: hidden;
     display: flex !important;
     flex-direction: column;
     box-sizing: border-box;
+    padding: 0 !important;
 }
 
 .window.messagebox .title-bar {
@@ -126,24 +155,31 @@ html, body {
     overflow: hidden;
     padding: 0;
     align-items: stretch;
+    background: var(--bg-surface);
 }
 
 .window.messagebox .container {
     display: flex;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 16px;
-    padding: 16px 16px 0 16px;
+    gap: 14px;
+    margin: 12px 12px 10px 12px;
+    padding: 14px;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light);
+    box-sizing: border-box;
 }
 
 .window.messagebox .content {
+    font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.45;
-    color: #1f2937;
+    color: var(--ink);
     font-weight: 500;
     margin: 0;
 }
@@ -152,78 +188,113 @@ html, body {
     display: flex;
     justify-content: center;
     gap: 10px;
-    padding: 0 16px 16px 16px;
+    padding: 2px 12px 12px 12px;
     margin-top: 0;
     flex-shrink: 0;
 }
 
 .window.messagebox button {
-    min-width: 88px;
-    min-height: 48px;
-    font-size: 16px;
-    font-weight: bold;
-    border-radius: 8px;
+    min-width: 92px;
+    min-height: 44px;
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--ink);
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    text-shadow: none !important;
     pointer-events: auto;
     touch-action: manipulation;
 }
 
-/* Modern Mobile App Top Bar */
+.window.messagebox button.control1,
+.window.messagebox button.button_ok {
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
+    color: #FFFFFF !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), var(--shadow-hard) !important;
+    text-shadow: none !important;
+}
+
+.window.messagebox button:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink) !important;
+}
+
+/* Iconic Win95 Royal Navy Top Title Bar */
 .title-bar {
-    height: 52px !important;
-    min-height: 52px !important;
+    height: 46px !important;
+    min-height: 46px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 0 16px !important;
+    padding: 0 10px 0 12px !important;
     padding-top: env(safe-area-inset-top, 0px) !important;
-    background: linear-gradient(135deg, #008080 0%, #005a5a 100%) !important;
+    background: linear-gradient(90deg, var(--titlebar-start), var(--titlebar-end)) !important;
     color: #ffffff !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+    border-bottom: 2px solid var(--ink) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    font-family: var(--font-pixel);
     z-index: 50 !important;
     user-select: none;
     -webkit-user-select: none;
+    box-sizing: content-box;
 }
 
 .title-bar.inactive {
-    background: linear-gradient(135deg, #4a6666 0%, #304444 100%) !important;
+    background: linear-gradient(90deg, #4B5563, #6B7280) !important;
 }
 
 .title-bar-text {
-    font-size: 17px !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.3px !important;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .title-bar-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .title-bar-controls button {
-    min-width: 44px !important;
-    min-height: 44px !important;
-    width: 44px !important;
-    height: 44px !important;
-    font-size: 16px !important;
-    font-weight: bold !important;
-    border-radius: 8px !important;
-    background: rgba(255, 255, 255, 0.25) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-surface) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), 1px 1px 0 var(--ink) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
 
 .title-bar-controls button:active {
-    background: rgba(255, 255, 255, 0.4) !important;
-    transform: scale(0.92);
+    background: var(--bg-card-alt) !important;
+    transform: translate(1px, 1px);
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink) !important;
 }
 
 /* Menubar hidden on mobile */
@@ -247,16 +318,16 @@ html, body {
     cursor: pointer;
     font-size: 13px;
     font-weight: bold;
-    border-radius: 6px;
-    background: #e2e8e8;
-    color: #204040;
-    border: 1px solid #b5c4c4;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
 }
 
 .menubar ul.main-menu > li:active,
 .menubar ul.main-menu > li.active-menu {
-    background-color: #008080;
-    color: white;
+    background-color: var(--titlebar-start);
+    color: #ffffff;
 }
 
 /* Scrollable Content Container */
@@ -272,6 +343,7 @@ html, body {
     flex-direction: column;
     align-items: center;
     box-sizing: border-box;
+    margin: 0;
 }
 
 /* Responsive Scaling of Dialog Inner Canvas */
@@ -280,21 +352,22 @@ html, body {
     max-width: 100%;
 }
 
-/* Large Ergonomic Touch Buttons */
+/* Tactile Handheld Buttons (always override 98.css text-shadow & gray defaults) */
 button, input[type="button"], input[type="submit"] {
     touch-action: manipulation;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    font-family: inherit;
-    font-weight: 600;
+    font-family: var(--font-pixel);
+    font-weight: 700;
     min-height: 44px;
     font-size: 14px;
-    border-radius: 8px;
-    border: 1px solid #99a8a8;
-    background: linear-gradient(180deg, #fdfdfd 0%, #e6ecec 100%);
-    color: #1a2a2a;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
-    transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--ink);
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -302,86 +375,95 @@ button, input[type="button"], input[type="submit"] {
     box-sizing: border-box;
 }
 
-button:active, input[type="button"]:active {
-    transform: scale(0.97);
-    filter: brightness(0.93);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+button:active, input[type="button"]:active, input[type="submit"]:active {
+    transform: translate(2px, 2px);
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink);
 }
 
 .button_ok {
-    background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%) !important;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
     color: #ffffff !important;
-    border: 1px solid #1e8449 !important;
+    border: 2px solid var(--ink) !important;
     min-width: 80px;
     min-height: 44px;
+    font-family: var(--font-pixel);
     font-size: 15px;
-    font-weight: bold;
-    border-radius: 8px;
-    box-shadow: 0 3px 8px rgba(39, 174, 96, 0.35) !important;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .button_ok:active {
-    filter: brightness(0.9) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink) !important;
 }
 
 .button_cancel {
-    background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%) !important;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson)) !important;
     color: #ffffff !important;
-    border: 1px solid #962d22 !important;
+    border: 2px solid var(--ink) !important;
     min-width: 80px;
     min-height: 44px;
+    font-family: var(--font-pixel);
     font-size: 15px;
-    font-weight: bold;
-    border-radius: 8px;
-    box-shadow: 0 3px 8px rgba(192, 57, 43, 0.35) !important;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .button_cancel:active {
-    filter: brightness(0.9) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink) !important;
 }
 
 .mobile-btn {
     touch-action: manipulation;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    font-family: inherit;
+    font-family: var(--font-pixel);
     font-weight: 700;
-    font-size: 15px;
-    border-radius: 10px;
+    font-size: 14px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    text-shadow: none !important;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px 16px;
     box-sizing: border-box;
-    transition: transform 0.08s ease, filter 0.08s ease;
-    border: none;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
 
 .mobile-btn.primary {
-    background: linear-gradient(135deg, #008080 0%, #005959 100%) !important;
-    color: #ffffff !important;
-    border: 1px solid #004d4d !important;
-    box-shadow: 0 3px 8px rgba(0, 128, 128, 0.3) !important;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
+    color: #FFFFFF !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .mobile-btn.secondary {
-    background: #ffffff !important;
-    color: #008080 !important;
-    border: 1.5px solid #008080 !important;
-    box-shadow: 0 2px 6px rgba(0, 128, 128, 0.1) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .mobile-btn.danger {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-    color: #ffffff !important;
-    border: 1px solid #b91c1c !important;
-    box-shadow: 0 3px 8px rgba(220, 38, 38, 0.3) !important;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson)) !important;
+    color: #FFFFFF !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
+    text-shadow: none !important;
 }
 
 .mobile-btn:active {
-    transform: scale(0.97) !important;
-    filter: brightness(0.92) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink) !important;
 }
 
 
@@ -403,34 +485,42 @@ button:active, input[type="button"]:active {
     gap: 8px;
     width: 100%;
     justify-content: space-between;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .mini-stat {
     flex: 1;
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 6px 10px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    background: var(--bg-card-alt);
+    border: 1px solid var(--bevel-dark);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-family: var(--font-pixel);
+    font-size: 13px;
     font-weight: 700;
-    color: #004d4d;
+    color: var(--ink);
 }
 
 .mini-stat small {
+    font-family: var(--font-body);
     font-size: 11px;
-    color: #5c7a7a;
+    color: var(--ink-muted);
     font-weight: 600;
     margin-bottom: 2px;
 }
 
 .mini-stat.stat-soldi {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border: 1px solid #fde68a;
-    color: #b45309;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold));
+    border: 1px solid var(--ink);
+    color: var(--ink);
 }
 
 .window:not(.messagebox):not(.save-modal-window):not(.patente-modal-window) .window-body:has(> .mobile-bottom-bar) {
@@ -448,25 +538,28 @@ button:active, input[type="button"]:active {
 }
 
 .mobile-bottom-bar {
+    position: sticky;
+    bottom: 0;
     display: flex;
     gap: 10px;
     width: 100%;
     flex-shrink: 0;
     box-sizing: border-box;
-    background: #d8dede;
+    background: var(--bg-surface);
+    border-top: 2px solid var(--ink);
+    box-shadow: inset 0 1px 0 var(--bevel-light);
     z-index: 2;
     margin-top: 8px;
-    padding-top: 8px;
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+    padding: 10px 4px calc(env(safe-area-inset-bottom, 0px) + 10px) 4px;
 }
 
 .mobile-bottom-bar button {
     flex: 1;
-    height: 48px !important;
-    min-height: 48px !important;
-    font-size: 15px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-sm) !important;
 }
 
 
@@ -488,21 +581,24 @@ button:active, input[type="button"]:active {
 
 .save-manager-floating-btn {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 4px);
-    right: calc(env(safe-area-inset-right, 0px) + 64px);
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    right: calc(env(safe-area-inset-right, 0px) + 54px);
     left: auto;
     z-index: 1;
-    width: 44px;
-    height: 44px;
-    background: rgba(0, 77, 77, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    background: var(--bg-surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), 1px 1px 0 var(--ink);
+    text-shadow: none !important;
     padding: 0;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: bold;
-    color: #fff;
     cursor: pointer;
-    border-radius: 10px;
-    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -516,8 +612,9 @@ button:active, input[type="button"]:active {
 }
 
 .save-manager-floating-btn:active {
-    border-style: inset;
-    transform: scale(0.96);
+    background: var(--bg-card-alt);
+    transform: translate(1px, 1px);
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink);
 }
 
 .save-modal-backdrop {
@@ -526,7 +623,7 @@ button:active, input[type="button"]:active {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(11, 20, 32, 0.68);
     z-index: 5;
     display: flex;
     align-items: center;
@@ -538,9 +635,15 @@ button:active, input[type="button"]:active {
 .save-modal-window {
     width: min(94vw, 440px) !important;
     max-height: 90vh !important;
-    display: flex;
+    display: flex !important;
     flex-direction: column;
     z-index: 1010 !important;
+    background: var(--bg-surface) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-modal) !important;
+    overflow: hidden;
+    padding: 0 !important;
 }
 
 .save-modal-body {
@@ -548,36 +651,41 @@ button:active, input[type="button"]:active {
     overflow-y: auto !important;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     box-sizing: border-box;
+    background: var(--bg-surface);
+    align-items: stretch;
 }
 
 .current-state-card {
-    background: #f0f0f0;
-    border: 2px inset #ffffff;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     padding: 10px 12px;
-    border-radius: 2px;
 }
 
 .current-title {
+    font-family: var(--font-pixel);
     font-size: 11px;
     text-transform: uppercase;
-    font-weight: bold;
-    color: #008080;
+    font-weight: 700;
+    color: var(--titlebar-start);
     margin-bottom: 4px;
 }
 
 .current-info {
     font-size: 13px;
-    line-height: 1.4;
-    color: #111;
+    line-height: 1.45;
+    color: var(--ink);
 }
 
 .save-section-title {
+    font-family: var(--font-pixel);
     font-size: 12px;
-    font-weight: bold;
+    font-weight: 700;
     text-transform: uppercase;
-    color: #333;
+    color: var(--ink);
     margin-top: 4px;
 }
 
@@ -588,18 +696,20 @@ button:active, input[type="button"]:active {
 }
 
 .save-slot-card {
-    background: #ffffff;
-    border: 2px inset #c0c0c0;
-    padding: 8px 10px;
-    border-radius: 2px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    padding: 9px 10px;
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
 .save-slot-card.empty {
-    background: #e8e8e8;
-    border: 1px dashed #888;
+    background: var(--bg-card-alt);
+    border: 2px dashed var(--bevel-dark);
+    box-shadow: none;
 }
 
 .slot-header {
@@ -609,29 +719,31 @@ button:active, input[type="button"]:active {
 }
 
 .slot-badge {
-    background: #000080;
-    color: #fff;
+    background: var(--titlebar-start);
+    color: #ffffff;
+    font-family: var(--font-pixel);
     font-size: 11px;
-    font-weight: bold;
-    padding: 2px 6px;
+    font-weight: 700;
+    padding: 2px 7px;
     border-radius: 2px;
+    border: 1px solid var(--ink);
 }
 
 .slot-time {
     font-size: 11px;
-    color: #666;
+    color: var(--ink-muted);
 }
 
 .slot-empty-label {
     font-size: 12px;
-    color: #777;
+    color: var(--ink-muted);
     font-style: italic;
 }
 
 .slot-body {
     font-size: 12px;
-    line-height: 1.4;
-    color: #222;
+    line-height: 1.45;
+    color: var(--ink);
 }
 
 .slot-actions {
@@ -641,23 +753,31 @@ button:active, input[type="button"]:active {
 }
 
 .btn-slot-load, .btn-slot-save, .btn-slot-del, .btn-tool {
-    background: #c0c0c0;
-    border: 2px outset #ffffff;
-    padding: 4px 8px;
+    background: var(--bg-surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    padding: 6px 10px;
+    min-height: 36px;
+    font-family: var(--font-pixel);
     font-size: 12px;
-    font-weight: bold;
+    font-weight: 700;
+    text-shadow: none !important;
     cursor: pointer;
-    border-radius: 2px;
     touch-action: manipulation;
 }
 
 .btn-slot-load {
-    background: #d4e6f1;
-    color: #000080;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start));
+    color: #ffffff;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), var(--shadow-hard);
     flex: 1;
 }
 
 .btn-slot-save {
+    background: var(--bg-card);
+    color: var(--ink);
     flex: 1;
 }
 
@@ -666,13 +786,15 @@ button:active, input[type="button"]:active {
 }
 
 .btn-slot-del {
-    background: #fadbd8;
-    color: #c0392b;
-    padding: 4px 8px;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson));
+    color: #ffffff;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25), var(--shadow-hard);
+    padding: 6px 10px;
 }
 
 .btn-slot-load:active, .btn-slot-save:active, .btn-slot-del:active, .btn-tool:active {
-    border-style: inset;
+    transform: translate(2px, 2px);
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2), 0 0 0 var(--ink);
 }
 
 .save-tools-grid {
@@ -689,6 +811,8 @@ button:active, input[type="button"]:active {
     align-items: center;
     justify-content: center;
     gap: 8px;
+    background: var(--bg-card);
+    color: var(--ink);
 }
 
 .btn-tool.file-btn {
@@ -696,54 +820,82 @@ button:active, input[type="button"]:active {
 }
 
 .btn-tool.btn-danger {
-    background: #f5b7b1;
-    color: #900c3f;
+    background: linear-gradient(180deg, #DC3545, var(--accent-crimson));
+    color: #ffffff;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25), var(--shadow-hard);
 }
 
-/* Loading Screen */
+/* Loading Screen — Win95 Boot Card on Retro Teal Grid */
 .loading-screen {
     position: fixed;
     inset: 0;
-    background: #008080;
+    background-color: var(--bg-desktop);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 16px 16px;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
     z-index: 9999;
-    color: white;
+    color: var(--ink);
 }
 
 .loading-content {
+    width: min(92vw, 320px);
+    background: var(--bg-surface);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding: 0 0 18px 0;
 }
 
 .loading-title {
-    font-size: 26px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    width: 100%;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    background: linear-gradient(90deg, var(--titlebar-start), var(--titlebar-end));
+    border-bottom: 2px solid var(--ink);
+    color: #ffffff;
+    font-family: var(--font-pixel);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
 }
 
 .loading-subtitle {
-    font-size: 14px;
-    opacity: 0.85;
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    color: var(--ink);
+    padding: 4px 14px 0 14px;
 }
 
 .loading-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid rgba(255,255,255,0.3);
+    width: 36px;
+    height: 36px;
+    border: 4px solid var(--bg-card-alt);
     border-radius: 50%;
-    border-top-color: white;
-    animation: spin 1s linear infinite;
-    margin: 16px 0;
+    border-top-color: var(--titlebar-start);
+    border-right-color: var(--titlebar-end);
+    animation: spin 0.9s linear infinite;
+    margin: 8px 0;
 }
 
 .loading-text {
-    font-size: 14px;
-    opacity: 0.9;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 0 14px;
 }
 
 @keyframes spin {
@@ -773,7 +925,7 @@ button:active, input[type="button"]:active {
 .patente-modal-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(11, 20, 32, 0.68);
     z-index: 10;
     display: flex;
     align-items: center;
@@ -789,10 +941,12 @@ button:active, input[type="button"]:active {
     max-height: 92dvh !important;
     flex-direction: column;
     z-index: 1020 !important;
-    background: #d8dede;
-    border-radius: 12px;
+    background: var(--bg-surface) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-md) !important;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--shadow-modal) !important;
+    padding: 0 !important;
 }
 
 .patente-modal-window .window-body,
@@ -803,6 +957,7 @@ button:active, input[type="button"]:active {
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    background: var(--bg-surface);
 }
 
 .patente-preview-canvas {
@@ -812,8 +967,10 @@ button:active, input[type="button"]:active {
     height: auto;
     aspect-ratio: 900 / 1400;
     object-fit: contain;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-hard);
+    background: var(--bg-card);
 }
 
 .patente-actions {
@@ -831,15 +988,16 @@ button:active, input[type="button"]:active {
 
 .patente-toast {
     min-height: 18px;
-    font-size: 13px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
     font-weight: 700;
-    color: #0f766e;
+    color: var(--titlebar-start);
     text-align: center;
 }
 
 #tm-delta-tray {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -853,20 +1011,22 @@ button:active, input[type="button"]:active {
 
 .tm-delta-pill {
     padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: var(--shadow-hard);
     animation: tm-delta-float 2.1s ease-out forwards;
 }
 
 .tm-delta-pill.delta-pos {
-    background: #0f766e;
+    background: var(--accent-green);
 }
 
 .tm-delta-pill.delta-neg {
-    background: #be123c;
+    background: var(--accent-crimson);
 }
 
 @keyframes tm-delta-float {
@@ -894,5 +1054,3 @@ button:active, input[type="button"]:active {
         opacity: 1;
     }
 }
-
-

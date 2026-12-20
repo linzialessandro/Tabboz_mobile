@@ -1,38 +1,40 @@
-/* Tabboz Mobile — phone store (dialogs 120–123) */
+/* Tabboz Mobile — phone store (dialogs 120–123) (Milano '97 Remastered) */
 /* =========================================================================
    Phone Store & Mobile Views (Dialog 120, 121, 123)
    ========================================================================= */
 
 .phone-shop-header-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 14px 16px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e2e8f0;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    border: 2px solid var(--ink);
 }
 
 .phone-shop-title {
+    font-family: var(--font-pixel);
     font-size: 16px;
-    font-weight: 800;
-    color: #008080;
-    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--titlebar-start);
+    letter-spacing: 0.4px;
 }
 
 .phone-shop-subtitle {
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--ink-muted);
     margin-top: 4px;
 }
 
 /* Dialog 120: Main Phone Hub */
 .phone-status-card {
-    background: #ffffff;
-    border-radius: 14px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 16px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    border: 1px solid #b0c2c2;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    border: 2px solid var(--ink);
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -42,7 +44,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 2px solid var(--ink);
     padding-bottom: 10px;
 }
 
@@ -50,6 +52,7 @@
     width: 36px;
     height: 36px;
     object-fit: contain;
+    image-rendering: pixelated;
 }
 
 .phone-status-title-group {
@@ -58,14 +61,16 @@
 }
 
 .phone-status-title {
+    font-family: var(--font-pixel);
     font-size: 16px;
-    font-weight: 800;
-    color: #008080;
+    font-weight: 700;
+    color: var(--titlebar-start);
 }
 
 .phone-status-subtitle {
+    font-family: var(--font-body);
     font-size: 12px;
-    color: #6b7280;
+    color: var(--ink-muted);
     font-weight: 600;
 }
 
@@ -79,26 +84,30 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f8fafc;
-    border-radius: 8px;
+    background: var(--bg-card-alt);
+    border-radius: var(--radius-sm);
     padding: 10px 14px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--bevel-dark);
 }
 
 .phone-status-label {
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 700;
-    color: #374151;
+    color: var(--ink);
 }
 
 .phone-status-val {
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    color: #008080 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--titlebar-start) !important;
 }
 
 .phone-status-val.empty {
-    color: #9ca3af !important;
+    font-family: var(--font-body) !important;
+    color: var(--ink-muted) !important;
     font-style: italic;
     font-weight: 600 !important;
 }
@@ -112,28 +121,30 @@
 }
 
 .phone-product-card {
-    background: #ffffff;
-    border-radius: 14px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 14px 16px;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     display: flex;
     flex-direction: column;
     gap: 10px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.06s ease, background 0.1s ease;
 }
 
 .phone-product-card.selected {
-    border-color: #008080 !important;
-    background: #f0fdfa !important;
-    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.15) !important;
+    border-color: var(--ink) !important;
+    border-left: 6px solid var(--titlebar-start) !important;
+    background: #FFF3B0 !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard) !important;
 }
 
 .phone-product-top-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
 }
 
 .phone-product-radio-label {
@@ -144,19 +155,23 @@
 }
 
 .phone-product-name {
-    font-size: 16px;
-    font-weight: 800;
-    color: #1f2937;
+    font-family: var(--font-pixel);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .phone-fama-badge {
-    background: #fef3c7;
-    color: #92400e;
-    font-weight: 800;
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    border: 1px solid #fde68a;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold));
+    color: var(--ink);
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.75);
+    white-space: nowrap;
 }
 
 .phone-product-middle-row {
@@ -169,10 +184,13 @@
     width: 60px !important;
     height: 100px !important;
     object-fit: contain !important;
-    background: #f8fafc;
-    border-radius: 8px;
+    image-rendering: pixelated;
+    background: #ffffff;
+    border-radius: var(--radius-sm);
     padding: 4px;
-    border: 1px solid #e2e8f0;
+    border: 2px solid var(--ink);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff;
+    box-sizing: border-box;
 }
 
 .phone-product-info-col {
@@ -189,20 +207,24 @@
 }
 
 .phone-product-price-box .price-label {
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 700;
-    color: #6b7280;
+    color: var(--ink-muted);
 }
 
 .phone-product-price-val {
-    font-size: 16px !important;
-    font-weight: 800 !important;
-    color: #008080 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--titlebar-start) !important;
 }
 
 .phone-product-desc {
-    font-size: 12px;
-    color: #4b5563;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--ink-muted);
     line-height: 1.4;
     margin: 0;
 }
@@ -216,11 +238,11 @@
 }
 
 .operator-card {
-    background: #ffffff;
-    border-radius: 14px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e2e8f0;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    border: 2px solid var(--ink);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -231,18 +253,26 @@
     align-items: center;
     gap: 12px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 2px solid var(--ink);
 }
 
 .operator-logo {
     max-height: 38px;
     max-width: 110px;
     object-fit: contain;
+    image-rendering: pixelated;
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff;
+    border-radius: var(--radius-sm);
+    padding: 2px 4px;
 }
 
 .operator-name {
+    font-family: var(--font-pixel);
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .operator-options-group {
@@ -255,18 +285,25 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #f8fafc;
-    border-radius: 10px;
+    background: var(--bg-card-alt);
+    border-radius: var(--radius-sm);
     padding: 10px 12px;
-    border: 1.5px solid #e2e8f0;
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     cursor: pointer;
     gap: 10px;
-    transition: all 0.15s ease;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease;
+}
+
+.operator-option-row:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
 }
 
 .operator-option-row.selected {
-    border-color: #008080 !important;
-    background: #f0fdfa !important;
+    border-color: var(--ink) !important;
+    border-left: 6px solid var(--titlebar-start) !important;
+    background: #FFF3B0 !important;
 }
 
 .operator-option-row input[type="radio"] {
@@ -281,21 +318,24 @@
 }
 
 .operator-option-row .option-title {
-    font-size: 14px;
+    font-family: var(--font-pixel);
+    font-size: 13px;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink);
 }
 
 .operator-option-row .option-bonus {
+    font-family: var(--font-body);
     font-size: 12px;
-    font-weight: 600;
-    color: #059669;
+    font-weight: 700;
+    color: var(--accent-green);
 }
 
 .operator-option-row .option-price {
-    font-size: 14px;
-    font-weight: 800;
-    color: #008080;
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--titlebar-start);
     white-space: nowrap;
 }
-
