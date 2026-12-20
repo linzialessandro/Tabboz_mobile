@@ -1066,8 +1066,9 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     #patente-modal .patente-modal-window,
     #event-share-modal .patente-modal-window {
         width: min(96vw, 780px) !important;
-        max-height: calc(100dvh - 8px) !important;
-        height: calc(100dvh - 8px) !important;
+        max-height: calc(100dvh - 12px) !important;
+        height: auto !important;
+        box-sizing: border-box !important;
     }
 
     #patente-modal .window-body,
@@ -1110,18 +1111,21 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     #event-share-modal .patente-actions {
         grid-column: 2;
         grid-row: 2;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-self: stretch;
-        justify-content: center;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        align-content: center;
+        align-items: stretch;
+        align-self: center;
         width: 100%;
+        gap: 8px;
     }
 
     #patente-modal .patente-actions button,
     #event-share-modal .patente-actions button {
         width: 100%;
-        flex: 0 0 auto;
-        min-height: 40px;
+        min-height: 42px;
+        height: auto;
+        white-space: normal;
     }
 }
 
