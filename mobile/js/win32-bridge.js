@@ -870,7 +870,8 @@
     /* System back must dismiss the top window instead of leaving the PWA.
        The ✕ handlers already post the right WM_COMMAND; popstate just
        activates that same control, then pushes a sentinel so the next
-       back is caught too. The save manager keeps its own Escape path. */
+       back is caught too. If the save manager modal is open, close it
+       before touching any game window. */
     let _historyBackArmed = false;
 
     function pushHistoryTrap() {
@@ -897,6 +898,10 @@
 
     function onHistoryPop() {
         try {
+            if (document.getElementById('save-manager-modal') && window.SaveManager && typeof window.SaveManager.closeModal === 'function') {
+                window.SaveManager.closeModal();
+                return;
+            }
             const message = visibleTop('#tm-overlays .window.messagebox');
             if (message) {
                 invokeCloseControl(message);

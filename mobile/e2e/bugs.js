@@ -174,6 +174,19 @@ async function assertSystemBack(session) {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('save-manager-modal'));
     await page.locator('.dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
+
+    await page.locator('.dashboard-nav-grid button', { hasText: 'Negozi' }).tap();
+    await page.locator('.window.dlg-8').waitFor({ state: 'visible' });
+    await page.locator('#save-manager-open').tap();
+    await page.locator('#save-manager-modal').waitFor({ state: 'visible' });
+    await page.goBack({ waitUntil: 'commit' });
+    assert.strictEqual(page.url(), url, 'back from save manager left the app: ' + page.url());
+    await page.waitForFunction(() => !document.getElementById('save-manager-modal'));
+    assert.ok(await page.locator('.window.dlg-8').isVisible(), 'back from save manager must not close Negozi underneath');
+    await page.goBack({ waitUntil: 'commit' });
+    assert.strictEqual(page.url(), url, 'back from Negozi after save manager left the app: ' + page.url());
+    await page.waitForFunction(() => !document.querySelector('.window.dlg-8'));
+    await page.locator('.dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
 }
 
 async function assertPinnedActions(session) {
