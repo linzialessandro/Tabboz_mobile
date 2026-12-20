@@ -69,7 +69,7 @@ html, body {
 }
 
 /* Full-Screen Mobile Window Experience */
-.window:not(.messagebox):not(.save-modal-window) {
+.window:not(.messagebox):not(.save-modal-window):not(.patente-modal-window) {
     position: absolute !important;
     top: 0 !important;
     left: 0 !important;
@@ -91,7 +91,7 @@ html, body {
     box-sizing: border-box;
 }
 
-.window:not(.messagebox):not(.save-modal-window).active-window {
+.window:not(.messagebox):not(.save-modal-window):not(.patente-modal-window).active-window {
     display: flex !important;
 }
 
@@ -433,12 +433,12 @@ button:active, input[type="button"]:active {
     color: #b45309;
 }
 
-.window:not(.messagebox):not(.save-modal-window) .window-body:has(> .mobile-bottom-bar) {
+.window:not(.messagebox):not(.save-modal-window):not(.patente-modal-window) .window-body:has(> .mobile-bottom-bar) {
     overflow: hidden;
     padding-bottom: 0;
 }
 
-.window:not(.messagebox):not(.save-modal-window) .window-body:has(> .mobile-bottom-bar) > :not(.mobile-bottom-bar) {
+.window:not(.messagebox):not(.save-modal-window):not(.patente-modal-window) .window-body:has(> .mobile-bottom-bar) > :not(.mobile-bottom-bar) {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
@@ -764,6 +764,135 @@ button:active, input[type="button"]:active {
     text-align: center;
     z-index: 9999;
     padding: 20px;
+}
+
+/* ==========================================================================
+   Patente del Tabbozzo Share Modal & Live Delta Pills
+   ========================================================================== */
+
+.patente-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.patente-modal-window {
+    display: flex !important;
+    position: relative !important;
+    width: min(94vw, 420px) !important;
+    max-height: 92dvh !important;
+    flex-direction: column;
+    z-index: 1020 !important;
+    background: #d8dede;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.patente-modal-window .window-body,
+.patente-modal-body {
+    padding: 12px !important;
+    overflow-y: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.patente-preview-canvas {
+    width: 100%;
+    max-width: 300px;
+    max-height: 58dvh;
+    height: auto;
+    aspect-ratio: 900 / 1400;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+.patente-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.patente-actions button {
+    flex: 1 1 auto;
+    min-height: 42px;
+}
+
+.patente-toast {
+    min-height: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f766e;
+    text-align: center;
+}
+
+#tm-delta-tray {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 56px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none !important;
+    z-index: 20;
+    width: min(92vw, 380px);
+}
+
+.tm-delta-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    animation: tm-delta-float 2.1s ease-out forwards;
+}
+
+.tm-delta-pill.delta-pos {
+    background: #0f766e;
+}
+
+.tm-delta-pill.delta-neg {
+    background: #be123c;
+}
+
+@keyframes tm-delta-float {
+    0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.95);
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    75% {
+        opacity: 1;
+        transform: translateY(-6px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-delta-pill {
+        animation: none;
+        opacity: 1;
+    }
 }
 
 

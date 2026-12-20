@@ -48,17 +48,68 @@
         const container = document.createElement('div');
         container.className = 'mobile-dashboard-container';
 
+        function vibrateLight(ms) {
+            if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try { navigator.vibrate(ms); } catch (e) {}
+            }
+        }
+
+        function emitDeltaPills(pills) {
+            if (!pills || !pills.length) return;
+            const host = document.getElementById('tm-overlays') || document.body;
+            if (!host) return;
+            let tray = document.getElementById('tm-delta-tray');
+            if (!tray) {
+                tray = document.createElement('div');
+                tray.id = 'tm-delta-tray';
+                host.appendChild(tray);
+            }
+            pills.forEach((pill) => {
+                const span = document.createElement('span');
+                span.className = 'tm-delta-pill ' + (pill.positive ? 'delta-pos' : 'delta-neg');
+                span.textContent = pill.text;
+                tray.appendChild(span);
+                setTimeout(() => {
+                    if (span.parentNode) span.parentNode.removeChild(span);
+                }, 2200);
+            });
+            vibrateLight(12);
+        }
+
         // Set top header title specifically to "Tabboz Mobile"
+        const titleBar = win.querySelector('.title-bar');
         const titleText = win.querySelector('.title-bar-text');
         if (titleText) {
             const hasIcon = titleText.querySelector('img');
             titleText.innerHTML = (hasIcon ? hasIcon.outerHTML : '<img src="../resources/icons/1.gif" height="18" style="vertical-align:middle; margin-right:6px;" />') + 'Tabboz Mobile';
+        }
+        if (titleBar && !titleBar.querySelector('.dashboard-patente-top-btn')) {
+            const patenteTopBtn = document.createElement('button');
+            patenteTopBtn.type = 'button';
+            patenteTopBtn.className = 'patente-trigger-btn dashboard-patente-top-btn';
+            patenteTopBtn.title = 'Patente del Tabbozzo';
+            patenteTopBtn.setAttribute('aria-label', 'Patente del Tabbozzo');
+            patenteTopBtn.textContent = '🪪';
+            patenteTopBtn.addEventListener('click', () => {
+                vibrateLight(10);
+                if (TM.shareCard) TM.shareCard.openModal();
+            });
+            titleBar.appendChild(patenteTopBtn);
         }
 
         const headerCard = document.createElement('div');
         headerCard.className = 'dashboard-header-card';
         if (nameEl) { resetElement(nameEl); headerCard.appendChild(nameEl); }
         if (dateEl) { resetElement(dateEl); headerCard.appendChild(dateEl); }
+        const rankPill = document.createElement('button');
+        rankPill.type = 'button';
+        rankPill.className = 'patente-trigger-btn dashboard-rank-pill';
+        rankPill.id = 'dashboard-rank-pill';
+        rankPill.addEventListener('click', () => {
+            vibrateLight(10);
+            if (TM.shareCard) TM.shareCard.openModal();
+        });
+        headerCard.appendChild(rankPill);
         container.appendChild(headerCard);
 
         const heroRow = document.createElement('div');
@@ -122,6 +173,11 @@
         if (btnTipa) { resetElement(btnTipa); btnTipa.innerHTML = '<span>💋</span> <span>Tipa</span>'; attachButtonHandler(btnTipa, 133, hWnd); navGrid.appendChild(btnTipa); }
         if (btnCompagnia) { resetElement(btnCompagnia); btnCompagnia.innerHTML = '<span>👥</span> <span>Compagnia</span>'; attachButtonHandler(btnCompagnia, 134, hWnd); navGrid.appendChild(btnCompagnia); }
         if (btnFamiglia) { resetElement(btnFamiglia); btnFamiglia.innerHTML = '<span>🏠</span> <span>Famiglia</span>'; attachButtonHandler(btnFamiglia, 135, hWnd); navGrid.appendChild(btnFamiglia); }
+        [btnScooter, btnNegozi, btnDisco, btnScuola, btnLavoro, btnTipa, btnCompagnia, btnFamiglia]
+            .filter(Boolean)
+            .forEach((btn) => {
+                btn.addEventListener('click', () => vibrateLight(8), { passive: true });
+            });
         container.appendChild(navGrid);
 
         if (btnAbout) {
@@ -131,8 +187,86 @@
             container.appendChild(btnAbout);
         }
 
+        let introDismissed = false;
+        try {
+            introDismissed = Boolean(window.localStorage && window.localStorage.getItem('tabboz_mobile_intro_dismissed') === '1');
+        } catch (e) {}
+        if (!introDismissed) {
+            const introCard = document.createElement('div');
+            introCard.className = 'dashboard-intro-card';
+            introCard.innerHTML = '<div class="intro-title">📼 Milano, 1997 — Benvenuto Tabbozzo!</div><div class="intro-text">Fai soldi in Lire, alza Figosità e Reputazione, trucca lo scooter e conquista la tipa. Tocca <strong>🪪 Patente</strong> per condividere la tua scheda!</div>';
+            const dismissBtn = document.createElement('button');
+            dismissBtn.type = 'button';
+            dismissBtn.className = 'intro-dismiss-btn';
+            dismissBtn.textContent = 'Capito!';
+            dismissBtn.addEventListener('click', () => {
+                try {
+                    if (window.localStorage) window.localStorage.setItem('tabboz_mobile_intro_dismissed', '1');
+                } catch (e) {}
+                if (introCard.parentNode) introCard.parentNode.removeChild(introCard);
+            });
+            introCard.appendChild(dismissBtn);
+            container.appendChild(introCard);
+        }
+
         body.innerHTML = '';
         body.appendChild(container);
+
+        let prevSnapshot = null;
+        let baselineReady = false;
+
+        function syncRankAndDeltas(emitDeltas) {
+            if (!TM.shareCard) return;
+            let storage = null;
+            try { storage = window.localStorage; } catch (e) {}
+            const stats = TM.shareCard.readLiveStats(document, storage);
+            const rank = TM.shareCard.computeTabbozRank(stats);
+
+            rankPill.textContent = rank.badge + ' ' + rank.title + ' · 🪪 Patente';
+            rankPill.style.setProperty('--rank-accent', rank.color);
+
+            if (emitDeltas && prevSnapshot) {
+                const diffs = [
+                    { label: 'L.', delta: stats.soldiLire - prevSnapshot.soldiLire, isLire: true },
+                    { label: 'Fig', delta: stats.figosita - prevSnapshot.figosita, isLire: false },
+                    { label: 'Rep', delta: stats.reputazione - prevSnapshot.reputazione, isLire: false },
+                    { label: 'Studio', delta: stats.studio - prevSnapshot.studio, isLire: false }
+                ];
+                const pills = [];
+                diffs.forEach((item) => {
+                    if (item.delta !== 0) {
+                        const text = TM.shareCard.formatDeltaPill(item.label, item.delta, item.isLire);
+                        if (text) pills.push({ text, positive: item.delta > 0 });
+                    }
+                });
+                if (pills.length) emitDeltaPills(pills);
+            }
+
+            prevSnapshot = {
+                soldiLire: stats.soldiLire,
+                figosita: stats.figosita,
+                reputazione: stats.reputazione,
+                studio: stats.studio
+            };
+        }
+
+        syncRankAndDeltas(false);
+        setTimeout(() => {
+            syncRankAndDeltas(false);
+            baselineReady = true;
+        }, 300);
+
+        if (typeof MutationObserver !== 'undefined') {
+            const watched = [soldiEl, figositaEl, reputazioneEl, studioEl, scooterEl, tipaRapportoEl, tipaNomeEl].filter(Boolean);
+            if (watched.length) {
+                const observer = new MutationObserver(() => {
+                    syncRankAndDeltas(baselineReady);
+                });
+                watched.forEach((el) => {
+                    observer.observe(el, { childList: true, characterData: true, subtree: true });
+                });
+            }
+        }
     }
 
     function transformAbout(win, hWnd) {

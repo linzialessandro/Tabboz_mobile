@@ -24,6 +24,7 @@ function load(rel) {
 load('version.js');
 load('config.js');
 load('ui-kit.js');
+load('share-card.js');
 load('screens/register.js');
 load('screens/home.js');
 load('screens/life.js');
@@ -41,6 +42,14 @@ const {
     formatLire,
     SAVE
 } = require('./save-manager.js');
+const {
+    parseNumberFromText,
+    readLiveStats,
+    computeTabbozRank,
+    computeBadges,
+    formatDeltaPill,
+    buildShareText
+} = require('./share-card.js');
 
 let passed = 0;
 function test(name, fn) {
@@ -253,6 +262,115 @@ test('KNOWN_WAVS in win32-bridge.js matches resources/wavs', () => {
     const files = fs.readdirSync(path.join(ROOT, '..', '..', 'resources', 'wavs'))
         .filter((f) => f.toLowerCase().endsWith('.wav')).map((f) => f.toLowerCase()).sort();
     assert.deepStrictEqual(listed, files);
+});
+
+test('share-card parseNumberFromText parses formatted lire, k suffix, and empty inputs', () => {
+    assert.strictEqual(parseNumberFromText('10.000 L.'), 10000);
+    assert.strictEqual(parseNumberFromText('15k L.'), 15000);
+    assert.strictEqual(parseNumberFromText('2,5k'), 2500);
+    assert.strictEqual(parseNumberFromText('42/100'), 42);
+    assert.strictEqual(parseNumberFromText(-7), -7);
+    assert.strictEqual(parseNumberFromText(null), 0);
+    assert.strictEqual(parseNumberFromText(''), 0);
+});
+
+test('share-card computeTabbozRank covers low, mid, and legend tiers', () => {
+    const low = computeTabbozRank({
+        figosita: 0,
+        reputazione: 0,
+        studio: 0,
+        soldiLire: 0,
+        hasScooter: false,
+        hasTipa: false
+    });
+    assert.strictEqual(low.tier, 1);
+    assert.strictEqual(low.title, 'Pivello di Viale Faenza');
+
+    const mid = computeTabbozRank({
+        figosita: 30,
+        reputazione: 30,
+        studio: 25,
+        soldiLire: 50000,
+        hasScooter: false,
+        hasTipa: false
+    });
+    assert.strictEqual(mid.tier, 3);
+    assert.strictEqual(mid.title, 'Zarro & Fiero');
+
+    const legend = computeTabbozRank({
+        figosita: 100,
+        reputazione: 100,
+        studio: 100,
+        soldiLire: 1500000,
+        hasScooter: true,
+        hasTipa: true
+    });
+    assert.strictEqual(legend.tier, 6);
+    assert.strictEqual(legend.title, 'Leggenda della Periferia');
+});
+
+test('share-card computeBadges reflects scooter, tipa, money, and vibe', () => {
+    const starter = computeBadges({
+        hasScooter: false,
+        hasTipa: false,
+        soldiLire: 10000,
+        figosita: 10,
+        studio: 10
+    });
+    assert.deepStrictEqual(starter, ['🚶 Appiedato', '💔 Rimbalzato', '🪙 Al Verde', '📚 A Rischio']);
+
+    const pro = computeBadges({
+        hasScooter: true,
+        hasTipa: true,
+        soldiLire: 600000,
+        figosita: 80,
+        studio: 40
+    });
+    assert.deepStrictEqual(pro, ['🛵 Motorizzato', '💋 Fidanzato', '💸 Nababbo', '🔥 Figo Vero']);
+});
+
+test('share-card formatDeltaPill formats lire, points, and ignores zero', () => {
+    assert.strictEqual(formatDeltaPill('L.', 10000, true), '+10k L.');
+    assert.strictEqual(formatDeltaPill('L.', -2500, true), '-2.5k L.');
+    assert.strictEqual(formatDeltaPill('Fig', 5, false), '+5 Fig');
+    assert.strictEqual(formatDeltaPill('Rep', -3, false), '-3 Rep');
+    assert.strictEqual(formatDeltaPill('Studio', 0, false), null);
+});
+
+test('share-card buildShareText includes title, name, rank, stats, and URL', () => {
+    const stats = {
+        name: 'Tizio Caio',
+        soldiText: '50000 L.',
+        soldiLire: 50000,
+        figosita: 45,
+        reputazione: 55,
+        studio: 60,
+        hasScooter: true,
+        hasTipa: false
+    };
+    const rank = computeTabbozRank(stats);
+    const text = buildShareText(stats, rank);
+    assert.ok(text.includes('PATENTE DEL TABBOZZO'));
+    assert.ok(text.includes('Tizio Caio'));
+    assert.ok(text.includes(rank.title));
+    assert.ok(text.includes('50000 L.'));
+    assert.ok(text.includes('https://linzialessandro.github.io/Tabboz_mobile/mobile/'));
+});
+
+test('share-card readLiveStats ignores empty object registry entries', () => {
+    const store = {
+        [PREFIX + '\\Nometipa']: '{}',
+        [PREFIX + '\\Scooter']: '{"type":1}'
+    };
+    const mockStorage = {
+        getItem: (key) => (Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null)
+    };
+    const stats = readLiveStats(null, mockStorage);
+    assert.strictEqual(stats.tipa, 'Nessuna');
+    assert.strictEqual(stats.hasTipa, false);
+    assert.notStrictEqual(stats.tipa, '[object Object]');
+    assert.strictEqual(stats.scooter, 'Nessuno');
+    assert.strictEqual(stats.hasScooter, false);
 });
 
 console.log('\n' + passed + ' tests passed');
