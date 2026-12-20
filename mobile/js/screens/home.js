@@ -305,11 +305,23 @@
                 <div class="about-heading">Beta testers originali:</div>
                 <div class="about-text">Daniele Gazzarri, Dino Lucci, Giulio Lucci</div>
             </div>
+            <div class="about-section">
+                <div class="about-heading">Licenze Open Source:</div>
+                <div class="about-text">GNU GPL-3.0 (Tabboz Simulator) · MPL-2.0 (Novantotto Win32 bridge)</div>
+            </div>
             <div class="about-warning">
                 ⚠️ Questo programma contiene un linguaggio talvolta offensivo; ogni riferimento a persone e cose è puramente casuale.
             </div>
         `;
         container.appendChild(infoCard);
+
+        const privacyLink = document.createElement('a');
+        privacyLink.className = 'mobile-btn secondary about-privacy-link';
+        privacyLink.href = 'privacy.html';
+        privacyLink.target = '_blank';
+        privacyLink.rel = 'noopener noreferrer';
+        privacyLink.textContent = '🔒 Privacy & Info Legali (GDPR)';
+        container.appendChild(privacyLink);
 
         if (btnNorme) {
             resetElement(btnNorme);
@@ -364,11 +376,20 @@
             if (typeof TM.armHistoryBack === 'function') TM.armHistoryBack();
             startGameClick.call(this, event);
         };
+        const splashPrivacyLink = document.createElement('a');
+        splashPrivacyLink.className = 'splash-privacy-link';
+        splashPrivacyLink.href = 'privacy.html';
+        splashPrivacyLink.textContent = '🔒 Privacy & Info Legali (zero cookie)';
+        splashPrivacyLink.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
         markBound(container);
         container.addEventListener('click', (e) => {
-            if (e.target !== startBtn) startBtn.click();
+            if (e.target !== startBtn && !splashPrivacyLink.contains(e.target)) startBtn.click();
         });
         container.appendChild(startBtn);
+        container.appendChild(splashPrivacyLink);
 
         body.innerHTML = '';
         body.appendChild(container);

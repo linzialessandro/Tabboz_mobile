@@ -58,6 +58,7 @@ make format
 
 ### 🚀 Links
 
+- [Privacy & Info Legali (GDPR)](PRIVACY.md)
 - [Novantotto, A tool for porting Windows programs to WebAssembly](https://github.com/andreax79/novantotto)
 - [Emscripten, A complete compiler toolchain to WebAssembly](https://emscripten.org/)
 - [98.css, A design system for building faithful recreations of old UIs](https://github.com/jdan/98.css)

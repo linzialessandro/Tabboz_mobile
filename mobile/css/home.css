@@ -474,6 +474,31 @@
     border: 1px solid #fde68a;
 }
 
+.about-privacy-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.splash-privacy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0fdfa;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 /* Short portrait phones (e.g. 360×640): compact hero + buttons so Compagnia, Famiglia, and Info stay above the fold. */
 @media (max-height: 760px) {
     .window.dlg-1 .window-body {
