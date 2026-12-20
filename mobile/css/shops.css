@@ -1,14 +1,17 @@
-/* Tabboz Mobile — negozi, boutiques, tabacchi, palestra, scooter */
+/* Tabboz Mobile — negozi, boutiques, tabacchi, palestra, scooter (Milano '97 Remastered) */
+
 /* Tabacchi Modern View */
 .tabacchi-msg-banner {
-    background: #ffffff;
-    border-radius: 10px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
     padding: 10px 14px;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 600;
-    color: #334d4d;
+    color: var(--ink);
     text-align: center;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
 }
 
 .tabacchi-packs-grid {
@@ -16,10 +19,11 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     width: 100%;
-    background: #ffffff;
+    background: var(--bg-card);
     padding: 10px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     box-sizing: border-box;
 }
 
@@ -27,11 +31,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4px;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    transition: transform 0.1s ease, border-color 0.1s ease;
+    padding: 5px;
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
+    cursor: pointer;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
 
 .pack-card img {
@@ -39,11 +45,13 @@
     height: auto !important;
     max-width: 60px !important;
     object-fit: contain !important;
+    image-rendering: pixelated;
 }
 
 .pack-card:active {
-    transform: scale(0.94);
-    border-color: #008080;
+    transform: translate(2px, 2px);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), 0 0 0 var(--ink);
+    background: #FFF3B0;
 }
 
 /* Negozi Menu List */
@@ -58,17 +66,26 @@
     width: 100% !important;
     height: 54px !important;
     min-height: 54px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
-    font-size: 16px !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     padding: 0 16px !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.negozi-buttons-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .negozi-buttons-list button .btn-icon {
@@ -82,8 +99,9 @@
 }
 
 .negozi-buttons-list button .btn-chevron {
-    font-size: 20px;
-    color: #9ca3af;
+    font-family: var(--font-pixel);
+    font-size: 18px;
+    color: var(--titlebar-start);
 }
 
 /* Scooter Modern View */
@@ -106,12 +124,22 @@
     width: 100% !important;
     height: 50px !important;
     min-height: 50px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #005a5a !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #c2d1d1 !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.scooter-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 /* Shop / Boutiques Modern View */
@@ -125,20 +153,21 @@
 .shop-product-card {
     display: flex;
     gap: 12px;
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 12px;
-    border: 2px solid transparent;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 2px solid var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     cursor: pointer;
     align-items: center;
-    transition: all 0.15s ease;
+    transition: transform 0.06s ease, background 0.1s ease;
 }
 
 .shop-product-card.selected {
-    background: #e6f7f7;
-    border-color: #008080;
-    box-shadow: 0 2px 10px rgba(0, 128, 128, 0.2);
+    background: #FFF3B0;
+    border-color: var(--ink);
+    border-left: 6px solid var(--titlebar-start);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard);
 }
 
 .shop-product-card img {
@@ -146,8 +175,13 @@
     height: 80px !important;
     max-width: 90px !important;
     object-fit: contain !important;
-    border-radius: 8px;
-    background: #f8fafc;
+    image-rendering: pixelated;
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff;
+    padding: 4px;
+    box-sizing: border-box;
 }
 
 .shop-product-card .product-info {
@@ -161,15 +195,17 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
+    font-family: var(--font-pixel);
+    font-size: 15px;
     font-weight: 700;
-    color: #004d4d;
+    color: var(--ink);
 }
 
 .product-desc {
+    font-family: var(--font-body);
     font-size: 13px;
-    line-height: 1.35;
-    color: #4b5563;
+    line-height: 1.4;
+    color: var(--ink-muted);
 }
 
 
@@ -191,25 +227,27 @@
 }
 
 .palestra-stat-card {
-    background: #ffffff !important;
-    border-radius: 12px !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-sm) !important;
     padding: 10px 12px !important;
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    border: 1px solid #e2e8f0 !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
     min-height: 52px !important;
+    box-sizing: border-box !important;
 }
 
 .palestra-stat-card.stat-soldi {
-    background: #fefce8 !important;
-    border-color: #fef08a !important;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold)) !important;
+    border-color: var(--ink) !important;
 }
 
 .palestra-stat-card.stat-figosita {
-    background: #fdf2f8 !important;
-    border-color: #fbcfe8 !important;
+    background: var(--bg-card-alt) !important;
+    border-color: var(--ink) !important;
+    border-left: 5px solid var(--accent-teal) !important;
 }
 
 .palestra-stat-card .stat-icon {
@@ -218,18 +256,25 @@
 }
 
 .palestra-stat-card small {
+    font-family: var(--font-pixel) !important;
     font-size: 10px !important;
     text-transform: uppercase !important;
-    font-weight: 800 !important;
-    color: #6b7280 !important;
+    font-weight: 700 !important;
+    color: var(--ink-muted) !important;
     display: block !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.4px !important;
+}
+
+.palestra-stat-card.stat-soldi small {
+    color: var(--ink) !important;
 }
 
 .palestra-stat-card .dlg_item {
+    font-family: var(--font-pixel) !important;
     font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #111827 !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--ink) !important;
     border: none !important;
     box-shadow: none !important;
     margin: 0 !important;
@@ -240,30 +285,30 @@
     text-align: left !important;
 }
 
-.palestra-stat-card.stat-soldi .dlg_item {
-    color: #854d0e !important;
-}
-
+.palestra-stat-card.stat-soldi .dlg_item,
 .palestra-stat-card.stat-figosita .dlg_item {
-    color: #9d174d !important;
+    color: var(--ink) !important;
 }
 
 .palestra-hero-card {
     width: 100% !important;
-    border-radius: 12px !important;
+    border-radius: var(--radius-sm) !important;
     overflow: hidden !important;
     background: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard) !important;
     display: flex !important;
     justify-content: center !important;
-    border: 2px solid #b0c2c2 !important;
+    border: 2px solid var(--ink) !important;
+    padding: 6px !important;
+    box-sizing: border-box !important;
 }
 
 .palestra-hero-card img {
     width: 100% !important;
     max-height: 180px !important;
     object-fit: contain !important;
-    background: #f8fafc !important;
+    image-rendering: pixelated;
+    background: #ffffff !important;
 }
 
 .palestra-section {
@@ -274,19 +319,20 @@
 }
 
 .palestra-section-title {
+    font-family: var(--font-pixel) !important;
     font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #006666 !important;
+    font-weight: 700 !important;
+    color: var(--titlebar-start) !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
+    letter-spacing: 0.4px !important;
 }
 
 .palestra-workout-card {
-    background: #ffffff !important;
-    border-radius: 12px !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-md) !important;
     padding: 14px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    border: 2px solid #008080 !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 8px !important;
@@ -296,21 +342,30 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
+    font-family: var(--font-pixel) !important;
     font-size: 16px !important;
-    font-weight: 800 !important;
-    background: linear-gradient(135deg, #008080, #005959) !important;
+    font-weight: 700 !important;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
     color: #ffffff !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 10px rgba(0, 128, 128, 0.3) !important;
-    border: none !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.palestra-workout-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .palestra-card-hint {
+    font-family: var(--font-body) !important;
     font-size: 12px !important;
-    color: #6b7280 !important;
+    color: var(--ink-muted) !important;
     text-align: center !important;
     font-weight: 600 !important;
 }
@@ -323,47 +378,52 @@
 }
 
 .palestra-sub-card {
-    background: #ffffff !important;
-    border-radius: 12px !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-sm) !important;
     padding: 14px 8px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     gap: 8px !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
-    border: 1px solid #e2e8f0 !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
     position: relative !important;
     cursor: pointer !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
     user-select: none !important;
     -webkit-user-select: none !important;
 }
 
 .palestra-sub-card:active {
-    transform: scale(0.96) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .palestra-sub-card.featured {
-    border: 2px solid #008080 !important;
-    background: #f0fdfa !important;
+    border: 2px solid var(--ink) !important;
+    background: #FFF3B0 !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard) !important;
 }
 
 .sub-badge {
     position: absolute !important;
-    top: -8px !important;
-    background: #008080 !important;
+    top: -10px !important;
+    background: var(--titlebar-start) !important;
     color: #ffffff !important;
-    font-size: 8px !important;
-    font-weight: 800 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
     padding: 2px 6px !important;
-    border-radius: 6px !important;
-    letter-spacing: 0.5px !important;
+    border: 1px solid var(--ink) !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.4px !important;
 }
 
 .sub-duration {
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    color: #1f2937 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
 }
 
 .sub-icon {
@@ -373,9 +433,11 @@
 .sub-price,
 .palestra-sub-card div.dlg_item,
 .palestra-sub-card span.dlg_item {
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #008080 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--titlebar-start) !important;
     min-height: 18px !important;
     border: none !important;
     box-shadow: none !important;
@@ -392,42 +454,49 @@
     height: 40px !important;
     min-height: 40px !important;
     padding: 0 8px !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    border-radius: 8px !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: var(--radius-sm) !important;
     cursor: pointer !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     margin-top: 4px !important;
-    border: 2px solid #008080 !important;
-    background: #ffffff !important;
-    color: #004d4d !important;
-    transition: all 0.15s ease !important;
+    border: 2px solid var(--ink) !important;
+    background: var(--bg-surface) !important;
+    color: var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
 }
 
 .sub-btn:active,
 .palestra-sub-card:active .sub-btn {
-    background: #008080 !important;
-    color: #ffffff !important;
+    background: var(--bg-card-alt) !important;
+    color: var(--ink) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .palestra-sub-card.featured .sub-btn {
-    background: #008080 !important;
+    background: linear-gradient(180deg, #275CE0, var(--titlebar-start)) !important;
     color: #ffffff !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.32), var(--shadow-hard) !important;
 }
 
 .palestra-sub-card.featured .sub-btn:active,
 .palestra-sub-card.featured:active .sub-btn {
-    background: #004d4d !important;
+    background: var(--titlebar-start) !important;
+    color: #ffffff !important;
 }
 
 .palestra-lampada-card {
-    background: #ffffff !important;
-    border-radius: 12px !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-md) !important;
     padding: 14px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
-    border: 1px solid #e2e8f0 !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 10px !important;
@@ -440,21 +509,24 @@
 }
 
 .lampada-title {
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
-    font-weight: 800 !important;
-    color: #1f2937 !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
 }
 
 .lampada-desc {
-    font-size: 12px !important;
-    color: #6b7280 !important;
+    font-family: var(--font-body) !important;
+    font-size: 13px !important;
+    color: var(--ink-muted) !important;
 }
 
 .lampada-price,
 .palestra-lampada-card .dlg_item.control123 {
+    font-family: var(--font-pixel) !important;
     font-size: 14px !important;
-    font-weight: 800 !important;
-    color: #b45309 !important;
+    font-weight: 700 !important;
+    color: var(--accent-gold-deep) !important;
     margin-top: 4px !important;
     border: none !important;
     box-shadow: none !important;
@@ -467,15 +539,24 @@
     width: 100% !important;
     height: 48px !important;
     min-height: 48px !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
-    font-weight: 800 !important;
-    background: #fef3c7 !important;
-    color: #92400e !important;
-    border: 1px solid #fde68a !important;
-    border-radius: 10px !important;
+    font-weight: 700 !important;
+    background: linear-gradient(180deg, #FFE066, var(--accent-gold)) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: var(--radius-sm) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.lampada-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 
@@ -488,47 +569,57 @@
 }
 
 .scooter-model-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
     padding: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--ink);
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    transition: all 0.2s ease;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    transition: transform 0.06s ease, background 0.1s ease;
 }
 
 .scooter-model-card.selected {
-    border-color: #007a78;
-    background: #e6f7f7;
-    box-shadow: 0 0 0 2px rgba(0, 122, 120, 0.3);
+    border-color: var(--ink);
+    background: #FFF3B0;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 2px var(--titlebar-start), var(--shadow-hard);
 }
 
 .scooter-model-card img {
     width: 100% !important;
     height: 70px !important;
     object-fit: contain !important;
+    image-rendering: pixelated;
+    background: #ffffff;
+    border: 2px solid var(--ink);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff;
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    box-sizing: border-box;
 }
 
 .scooter-model-info {
     display: flex;
     align-items: center;
     gap: 6px;
+    font-family: var(--font-pixel);
     font-size: 12px;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--ink);
     text-align: center;
 }
 
 .scooter-specs-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
     padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
     width: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -536,36 +627,41 @@
 
 .specs-title {
     margin: 0;
+    font-family: var(--font-pixel);
     font-size: 15px;
-    font-weight: 800;
-    color: #005a5a;
-    border-bottom: 1px solid #e2e8f0;
+    font-weight: 700;
+    color: var(--titlebar-start);
+    border-bottom: 2px solid var(--ink);
     padding-bottom: 6px;
 }
 
 .specs-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
+    gap: 8px 10px;
 }
 
 .spec-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13px;
-    font-weight: 600;
-    color: #4b5563;
-    background: #f8fafc;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--bg-card-alt);
+    border: 1px solid var(--bevel-dark);
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
 }
 
 .spec-row.spec-costo {
     grid-column: 1 / -1;
-    background: #fef3c7;
-    color: #92400e;
-    font-weight: 800;
+    background: linear-gradient(180deg, #FFF3B0, var(--accent-gold));
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-weight: 700;
     font-size: 14px;
 }
 
@@ -580,17 +676,24 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     padding: 0 16px !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
 }
 
-
+.scooter-tuning-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
+}

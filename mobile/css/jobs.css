@@ -1,14 +1,17 @@
-/* Tabboz Mobile — lavoro, quiz, companies, job offers */
+/* Tabboz Mobile — lavoro, quiz, companies, job offers (Milano '97 Remastered) */
+
 /* Lavoro (Job) Modern View */
 .lavoro-hero-card {
     width: 100%;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
     background: #ffffff;
     display: flex;
     justify-content: center;
-    border: 2px solid #b0c2c2;
+    border: 2px solid var(--ink);
+    padding: 6px;
+    box-sizing: border-box;
 }
 
 .lavoro-hero-card img,
@@ -16,6 +19,7 @@
     width: 100% !important;
     max-height: 180px !important;
     object-fit: cover !important;
+    image-rendering: pixelated;
 }
 
 .famiglia-actions-list,
@@ -35,32 +39,50 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.famiglia-actions-list button:active,
+.compagnia-actions-list button:active,
+.lavoro-actions-list button:active,
+.palestra-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 
-/* Job Offer Modern View (390-397) */
+/* Job Offer, Company, Event, Date & Phone Hero/Desc Cards (390-397) */
 .job-hero-card,
 .company-hero-card,
 .event-hero-card,
 .date-hero-card,
 .phone-hero-card {
     width: 100%;
-    border-radius: 14px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard);
     background: #ffffff;
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid #e2e8f0;
+    border: 2px solid var(--ink);
     padding: 8px;
+    box-sizing: border-box;
+}
+
+.event-hero-card {
+    border-top: 5px solid var(--accent-crimson);
+    box-shadow: inset 2px 2px 0 var(--bevel-dark), inset -1px -1px 0 #ffffff, var(--shadow-hard-lg);
 }
 
 .job-hero-card img,
@@ -75,9 +97,10 @@
     max-width: 100% !important;
     max-height: 260px !important;
     object-fit: contain !important;
+    image-rendering: pixelated;
     display: block !important;
     margin: 0 auto !important;
-    border-radius: 8px !important;
+    border-radius: 2px !important;
 }
 
 .job-offer-desc-card,
@@ -86,30 +109,39 @@
 .date-info-card,
 .scooter-desc-card,
 .phone-desc-card {
-    background: #ffffff;
-    border-radius: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
     padding: 16px 18px;
+    font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.5;
-    color: #1f2937;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
-    border: 1px solid #e2e8f0;
+    color: var(--ink);
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard);
+    border: 2px solid var(--ink);
     display: flex;
     flex-direction: column;
     gap: 8px;
     text-align: center;
+    box-sizing: border-box;
+}
+
+.event-desc-card {
+    border-left: 5px solid var(--accent-crimson);
 }
 
 .event-location-badge {
-    background: #e0f2fe !important;
-    color: #0369a1 !important;
-    font-weight: 800 !important;
-    font-size: 16px !important;
+    background: var(--accent-crimson) !important;
+    color: #ffffff !important;
+    font-family: var(--font-pixel) !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    letter-spacing: 0.4px !important;
     padding: 6px 14px !important;
-    border-radius: 8px !important;
+    border-radius: var(--radius-sm) !important;
     display: inline-block !important;
     margin: 6px auto !important;
-    border: 1px solid #bae6fd !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
     text-align: center !important;
 }
 
@@ -121,16 +153,19 @@
     gap: 14px !important;
     padding: 12px 14px 32px 14px !important;
     width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 .quiz-header-badge {
-    background: #e0f2fe !important;
-    color: #0369a1 !important;
-    border: 1px solid #bae6fd !important;
+    background: var(--titlebar-start) !important;
+    color: #ffffff !important;
+    border: 2px solid var(--ink) !important;
     padding: 6px 14px !important;
-    border-radius: 20px !important;
+    border-radius: var(--radius-sm) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 13px !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28), var(--shadow-hard) !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
@@ -139,33 +174,36 @@
 }
 
 .quiz-intro-card {
-    background: #f0fdfa !important;
-    border: 1.5px solid #99f6e4 !important;
-    border-radius: 12px !important;
+    background: var(--bg-card-alt) !important;
+    border: 2px solid var(--ink) !important;
+    border-left: 5px solid var(--accent-gold-deep) !important;
+    border-radius: var(--radius-sm) !important;
     padding: 14px 16px !important;
+    font-family: var(--font-body) !important;
     font-size: 13px !important;
     line-height: 1.5 !important;
-    color: #115e59 !important;
+    color: var(--ink) !important;
     font-weight: 600 !important;
     font-style: italic !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
 }
 
 .quiz-intro-text {
+    font-family: var(--font-body) !important;
     font-size: 13px !important;
-    color: #0f766e !important;
+    color: var(--ink) !important;
     line-height: 1.5 !important;
 }
 
 .quiz-question-card {
-    background: #ffffff !important;
-    border-radius: 14px !important;
+    background: var(--bg-card) !important;
+    border-radius: var(--radius-md) !important;
     padding: 14px 16px !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06) !important;
-    border: 1px solid #e2e8f0 !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    border: 2px solid var(--ink) !important;
 }
 
 .quiz-question-header {
@@ -175,21 +213,24 @@
 }
 
 .quiz-question-badge {
-    background: #008080 !important;
+    background: var(--titlebar-start) !important;
     color: #ffffff !important;
+    font-family: var(--font-pixel) !important;
     font-size: 11px !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     padding: 4px 8px !important;
-    border-radius: 6px !important;
-    letter-spacing: 0.5px !important;
+    border: 1px solid var(--ink) !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.4px !important;
     flex-shrink: 0 !important;
     margin-top: 1px !important;
 }
 
 .quiz-question-title {
+    font-family: var(--font-body) !important;
     font-size: 14px !important;
-    font-weight: 800 !important;
-    color: #1f2937 !important;
+    font-weight: 700 !important;
+    color: var(--ink) !important;
     line-height: 1.45 !important;
 }
 
@@ -205,15 +246,17 @@
     align-items: center !important;
     gap: 12px !important;
     padding: 12px 14px !important;
-    border-radius: 10px !important;
-    background: #f8fafc !important;
-    border: 1.5px solid #e2e8f0 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card-alt) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    font-family: var(--font-body) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
-    color: #1f2937 !important;
+    color: var(--ink) !important;
     cursor: pointer !important;
     touch-action: manipulation !important;
-    transition: all 0.12s ease !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s ease !important;
     user-select: none !important;
     -webkit-user-select: none !important;
     min-height: 48px !important;
@@ -221,15 +264,16 @@
 }
 
 .quiz-option-card:active {
-    transform: scale(0.98) !important;
-    filter: brightness(0.96) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .quiz-option-card.selected {
-    background: #f0fdfa !important;
-    border-color: #008080 !important;
-    color: #005959 !important;
-    box-shadow: 0 2px 8px rgba(0, 128, 128, 0.15) !important;
+    background: #FFF3B0 !important;
+    border-color: var(--ink) !important;
+    border-left: 6px solid var(--titlebar-start) !important;
+    color: var(--ink) !important;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-hard) !important;
 }
 
 .quiz-check-indicator {
@@ -237,23 +281,26 @@
     height: 22px !important;
     min-width: 22px !important;
     min-height: 22px !important;
-    border-radius: 6px !important;
-    border: 2px solid #cbd5e1 !important;
+    border-radius: 2px !important;
+    border: 2px solid var(--ink) !important;
     background: #ffffff !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-dark) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    font-family: var(--font-pixel) !important;
     font-size: 13px !important;
-    font-weight: 900 !important;
+    font-weight: 700 !important;
     color: transparent !important;
-    transition: all 0.12s ease !important;
+    transition: background 0.1s ease !important;
     flex-shrink: 0 !important;
 }
 
 .quiz-option-card.selected .quiz-check-indicator {
-    background: #008080 !important;
-    border-color: #008080 !important;
+    background: var(--titlebar-start) !important;
+    border-color: var(--ink) !important;
     color: #ffffff !important;
+    box-shadow: none !important;
 }
 
 .quiz-option-card.selected .quiz-check-indicator::after {
@@ -266,6 +313,7 @@
 
 .quiz-option-text {
     flex: 1 !important;
+    font-family: var(--font-body) !important;
     font-size: 14px !important;
     line-height: 1.4 !important;
     cursor: pointer !important;
@@ -276,9 +324,18 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
+    font-family: var(--font-pixel) !important;
     font-size: 16px !important;
-    font-weight: 800 !important;
-    border-radius: 12px !important;
+    font-weight: 700 !important;
+    border-radius: var(--radius-sm) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
+}
+
+.quiz-submit-btn:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 /* Company List Modern View (210) */
@@ -299,17 +356,29 @@
     width: 100% !important;
     height: 52px !important;
     min-height: 52px !important;
-    border-radius: 12px !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--bg-card) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-pixel) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
-    border: 1px solid #d1d5db !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+    border: 2px solid var(--ink) !important;
+    box-shadow: inset 1px 1px 0 var(--bevel-light), var(--shadow-hard) !important;
+    text-shadow: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     padding: 0 16px !important;
+    transition: transform 0.06s ease, box-shadow 0.06s ease !important;
+}
+
+.company-buttons-list button:active,
+.date-actions-list button:active,
+.scooter-shop-actions-list button:active,
+.phone-actions-list button:active {
+    background: var(--bg-card-alt) !important;
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0 0 0 var(--ink) !important;
 }
 
 .company-buttons-list button .btn-icon {
@@ -323,8 +392,7 @@
 }
 
 .company-buttons-list button .btn-chevron {
+    font-family: var(--font-pixel);
     font-size: 18px;
-    color: #9ca3af;
+    color: var(--titlebar-start);
 }
-
-
