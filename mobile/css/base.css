@@ -532,6 +532,7 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
+    box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -541,6 +542,7 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     position: sticky;
     bottom: 0;
     display: flex;
+    align-items: stretch;
     gap: 10px;
     width: 100%;
     flex-shrink: 0;
@@ -555,8 +557,10 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
 
 .mobile-bottom-bar button {
     flex: 1;
-    height: 46px !important;
+    height: auto !important;
     min-height: 46px !important;
+    line-height: 1.2 !important;
+    padding: 6px 10px !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     border-radius: var(--radius-sm) !important;
@@ -973,6 +977,10 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     background: var(--bg-card);
 }
 
+#event-share-modal .patente-preview-canvas {
+    aspect-ratio: 900 / 1100;
+}
+
 .patente-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1045,6 +1053,79 @@ button:active, input[type="button"]:active, input[type="submit"]:active {
     100% {
         opacity: 0;
         transform: translateY(-16px) scale(0.96);
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    #patente-modal.patente-modal-backdrop,
+    #event-share-modal.patente-modal-backdrop {
+        padding: 6px;
+        align-items: stretch;
+    }
+
+    #patente-modal .patente-modal-window,
+    #event-share-modal .patente-modal-window {
+        width: min(96vw, 780px) !important;
+        max-height: calc(100dvh - 12px) !important;
+        height: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    #patente-modal .window-body,
+    #patente-modal .patente-modal-body,
+    #event-share-modal .window-body,
+    #event-share-modal .patente-modal-body {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.15fr) minmax(200px, 0.85fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        align-items: center;
+        justify-items: stretch;
+        column-gap: 12px;
+        row-gap: 6px;
+        padding: 8px !important;
+        overflow: hidden !important;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    #patente-modal .patente-preview-canvas,
+    #event-share-modal .patente-preview-canvas {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: auto;
+        max-width: 100%;
+        max-height: calc(100dvh - 70px);
+        height: auto;
+        justify-self: center;
+        align-self: center;
+    }
+
+    #patente-modal .patente-toast,
+    #event-share-modal .patente-toast {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 0;
+    }
+
+    #patente-modal .patente-actions,
+    #event-share-modal .patente-actions {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        align-content: center;
+        align-items: stretch;
+        align-self: center;
+        width: 100%;
+        gap: 8px;
+    }
+
+    #patente-modal .patente-actions button,
+    #event-share-modal .patente-actions button {
+        width: 100%;
+        min-height: 42px;
+        height: auto;
+        white-space: normal;
     }
 }
 

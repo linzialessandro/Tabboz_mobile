@@ -299,6 +299,119 @@ async function assertPinnedActions(session) {
     await closeToDashboard('.window.dlg-70', '.window.dlg-7');
 }
 
+async function dismissBlockingUi(page) {
+    for (let k = 0; k < 4; k++) {
+        const labeled = page.locator('#tm-overlays .window.messagebox button', { hasText: /^(OK|Sì|Si)$/i }).first();
+        const fallback = page.locator('#tm-overlays .window.messagebox button.control1, #tm-overlays .window.messagebox button.control6').first();
+        const btn = (await labeled.isVisible().catch(() => false)) ? labeled : fallback;
+        if (!(await btn.isVisible().catch(() => false))) break;
+        await page.waitForTimeout(450);
+        await btn.tap();
+        await page.waitForTimeout(150);
+    }
+}
+
+async function assertPalestraFits(page, label) {
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Negozi' }).tap();
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-8').waitFor({ state: 'visible' });
+    const palestraBtn = page.locator('.window.dlg-8 button', { hasText: 'Palestra' });
+    await palestraBtn.scrollIntoViewIfNeeded();
+    await palestraBtn.tap();
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-89').waitFor({ state: 'visible' });
+    await page.locator('.window.dlg-89 .mobile-palestra-view').waitFor({ state: 'visible' });
+    const overflow = await page.evaluate(() => {
+        const win = document.querySelector('.window.dlg-89');
+        const body = win && win.querySelector('.window-body');
+        const view = win && win.querySelector('.mobile-palestra-view');
+        const stats = win && win.querySelector('.palestra-stats-grid');
+        const measure = (el) => el ? {
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth
+        } : null;
+        return {
+            win: measure(win),
+            body: measure(body),
+            view: measure(view),
+            stats: measure(stats),
+            innerWidth: window.innerWidth
+        };
+    });
+    assert.ok(overflow.win, label + ' Palestra window missing');
+    assert.ok(
+        overflow.win.scrollWidth <= overflow.win.clientWidth,
+        label + ' Palestra dlg-89 must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    assert.ok(
+        overflow.body && overflow.body.scrollWidth <= overflow.body.clientWidth,
+        label + ' Palestra window-body must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    assert.ok(
+        overflow.view && overflow.view.scrollWidth <= overflow.view.clientWidth,
+        label + ' Palestra view must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    assert.ok(
+        overflow.stats && overflow.stats.scrollWidth <= overflow.stats.clientWidth,
+        label + ' Palestra stats grid must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    await page.locator('.window.dlg-89 button.control1').tap();
+    await page.waitForFunction(() => !document.querySelector('.window.dlg-89'));
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-8 .control61536').tap();
+    await page.waitForFunction(() => !document.querySelector('.window.dlg-8'));
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
+}
+
+async function assertJobOfferButtonsFit(page, label) {
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Lavoro' }).tap();
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-13').waitFor({ state: 'visible' });
+
+    let foundLongLabel = false;
+    for (let attempt = 0; attempt < 24; attempt++) {
+        const cerca = page.locator('.window.dlg-13 button', { hasText: /Cerca lavoro/ });
+        await cerca.scrollIntoViewIfNeeded();
+        await cerca.tap();
+        await dismissBlockingUi(page);
+        const offer = page.locator('#screen .window.active-window[class*="dlg-39"]');
+        await offer.waitFor({ state: 'visible' });
+        const clip = await offer.evaluate((win) => {
+            const buttons = [...win.querySelectorAll('.mobile-bottom-bar button')];
+            return buttons.map((btn) => {
+                const style = getComputedStyle(btn);
+                return {
+                    text: (btn.innerText || '').replace(/\s+/g, ' ').trim(),
+                    clientHeight: btn.clientHeight,
+                    scrollHeight: btn.scrollHeight,
+                    height: style.height,
+                    overflow: btn.scrollHeight > btn.clientHeight + 1
+                };
+            });
+        });
+        assert.ok(clip.length >= 2, label + ' job offer must show bottom-bar buttons: ' + JSON.stringify(clip));
+        assert.ok(
+            clip.every((btn) => !btn.overflow),
+            label + ' job offer bottom-bar labels must not clip: ' + JSON.stringify(clip)
+        );
+        if (clip.some((btn) => /Piccola presenza/i.test(btn.text))) foundLongLabel = true;
+        await offer.locator('button.control2').tap();
+        await page.waitForFunction(() => !document.querySelector('#screen .window.active-window[class*="dlg-39"]'));
+        await dismissBlockingUi(page);
+        await page.locator('.window.dlg-13').waitFor({ state: 'visible' });
+        if (foundLongLabel) break;
+    }
+    assert.ok(foundLongLabel, label + ' must open the Piccola presenza job offer at least once');
+
+    await page.locator('.window.dlg-13 .control61536').tap();
+    await page.waitForFunction(() => !document.querySelector('.window.dlg-13'));
+    await dismissBlockingUi(page);
+    await page.locator('.window.dlg-1 .dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({ state: 'visible' });
+}
+
 async function assertViralFeatures(page, label) {
     const rankPill = page.locator('.dashboard-rank-pill');
     await rankPill.waitFor({ state: 'visible' });
@@ -321,9 +434,105 @@ async function assertViralFeatures(page, label) {
         label + ' patente modal must show ⚔️ Sfida un amico button'
     );
 
+    if (label === '844x390') {
+        const landscapeFit = await page.evaluate(() => {
+            const modal = document.getElementById('patente-modal');
+            const win = modal && modal.querySelector('.patente-modal-window');
+            const actions = modal && modal.querySelector('.patente-actions');
+            const canvas = modal && modal.querySelector('.patente-preview-canvas');
+            const buttons = actions ? [...actions.querySelectorAll('button')] : [];
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+            const winRect = win ? win.getBoundingClientRect() : null;
+            const canvasRect = canvas ? canvas.getBoundingClientRect() : null;
+            const actionsRect = actions ? actions.getBoundingClientRect() : null;
+            return {
+                vh,
+                vw,
+                win: winRect ? {
+                    top: Math.round(winRect.top),
+                    bottom: Math.round(winRect.bottom),
+                    height: Math.round(winRect.height),
+                    scrollHeight: win.scrollHeight,
+                    clientHeight: win.clientHeight
+                } : null,
+                canvas: canvasRect ? {
+                    left: Math.round(canvasRect.left),
+                    right: Math.round(canvasRect.right),
+                    top: Math.round(canvasRect.top),
+                    bottom: Math.round(canvasRect.bottom)
+                } : null,
+                actions: actionsRect ? {
+                    left: Math.round(actionsRect.left),
+                    right: Math.round(actionsRect.right),
+                    top: Math.round(actionsRect.top),
+                    bottom: Math.round(actionsRect.bottom)
+                } : null,
+                buttons: buttons.map((btn) => {
+                    const r = btn.getBoundingClientRect();
+                    return {
+                        text: (btn.innerText || '').replace(/\s+/g, ' ').trim(),
+                        top: Math.round(r.top),
+                        bottom: Math.round(r.bottom),
+                        inViewport: r.width > 0 && r.height > 0 && r.top >= -1 && r.bottom <= vh + 1 && r.left >= -1 && r.right <= vw + 1
+                    };
+                })
+            };
+        });
+        assert.ok(landscapeFit.win, label + ' patente modal window missing: ' + JSON.stringify(landscapeFit));
+        assert.ok(
+            landscapeFit.win.top >= -1 && landscapeFit.win.bottom <= landscapeFit.vh + 1,
+            label + ' patente modal must fit in the 390px landscape height: ' + JSON.stringify(landscapeFit)
+        );
+        assert.ok(
+            landscapeFit.win.scrollHeight <= landscapeFit.win.clientHeight + 1,
+            label + ' patente modal must not overflow vertically: ' + JSON.stringify(landscapeFit)
+        );
+        assert.ok(landscapeFit.buttons.length >= 4, label + ' patente modal must show all action buttons');
+        assert.ok(
+            landscapeFit.buttons.every((btn) => btn.inViewport),
+            label + ' patente actions must fit in 844x390 landscape: ' + JSON.stringify(landscapeFit)
+        );
+        assert.ok(
+            landscapeFit.canvas && landscapeFit.actions && landscapeFit.canvas.right <= landscapeFit.actions.left + 2,
+            label + ' patente canvas and actions must sit side-by-side in landscape: ' + JSON.stringify(landscapeFit)
+        );
+    }
+
     await page.goBack({ waitUntil: 'commit' });
     await page.waitForFunction(() => !document.getElementById('patente-modal'));
     assert.ok(await page.locator('.window.dlg-1').isVisible(), label + ' dashboard must remain visible after closing patente modal');
+
+    await page.evaluate(() => {
+        window.TabbozMobile.shareCard.openEventShareModal({
+            title: 'Disastro del Giorno',
+            location: 'Milano',
+            message: 'Cronaca di Milano 97'
+        });
+    });
+    await page.locator('#event-share-modal').waitFor({ state: 'visible' });
+    const eventPreview = await page.locator('#event-share-modal .patente-preview-canvas').evaluate((el) => {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return {
+            aspectRatio: style.aspectRatio,
+            width: el.width,
+            height: el.height,
+            cssWidth: rect.width,
+            cssHeight: rect.height
+        };
+    });
+    assert.strictEqual(eventPreview.width, 900, label + ' event card canvas width must be 900');
+    assert.strictEqual(eventPreview.height, 1100, label + ' event card canvas height must be 1100');
+    const ratioToken = String(eventPreview.aspectRatio || '').replace(/\s+/g, '');
+    const ratioOk = ratioToken === '900/1100'
+        || Math.abs((eventPreview.cssWidth / eventPreview.cssHeight) - (900 / 1100)) < 0.03;
+    assert.ok(
+        ratioOk,
+        label + ' event-share preview must use 900/1100 aspect ratio: ' + JSON.stringify(eventPreview)
+    );
+    await page.locator('#event-share-modal .patente-actions button', { hasText: 'Chiudi' }).tap();
+    await page.waitForFunction(() => !document.getElementById('event-share-modal'));
 
     const introCard = page.locator('.dashboard-intro-card');
     if (await introCard.isVisible().catch(() => false)) {
@@ -383,6 +592,7 @@ async function assertViralFeatures(page, label) {
         // old "invented 1/10" bug if this ran first.
         await assertPinnedActions(phone);
         await assertViralFeatures(phone.page, '390x844');
+        await assertPalestraFits(phone.page, '390x844');
 
         await phone.page.locator('button', { hasText: 'Scuola' }).tap();
         const studia = phone.page.locator('button', { hasText: 'Studia' });
@@ -571,6 +781,7 @@ async function assertViralFeatures(page, label) {
         assert.strictEqual(nav.length, 8);
         assert.ok(nav.every(Boolean), 'landscape dashboard buttons must be on screen');
         await assertViralFeatures(land.page, '844x390');
+        await assertPalestraFits(land.page, '844x390');
         assert.deepStrictEqual(land.errors, []);
         assert.deepStrictEqual(land.dialogs, []);
         await land.context.close();
@@ -601,6 +812,8 @@ async function assertViralFeatures(page, label) {
         assert.strictEqual(shortHits.length, 9, 'expected 8 nav buttons + Info button at 360x640');
         assert.ok(shortHits.every((h) => h.ok), '360x640 dashboard buttons must pass elementFromPoint: ' + JSON.stringify(shortHits));
         await assertViralFeatures(shortPortrait.page, '360x640');
+        await assertPalestraFits(shortPortrait.page, '360x640');
+        await assertJobOfferButtonsFit(shortPortrait.page, '360x640');
         assert.deepStrictEqual(shortPortrait.errors, []);
         assert.deepStrictEqual(shortPortrait.dialogs, []);
         await shortPortrait.context.close();
