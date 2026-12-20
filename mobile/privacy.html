@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; object-src 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#008080">
+    <meta name="description" content="Informativa Privacy, GDPR, ePrivacy e Note Legali di Tabboz Mobile.">
+    <link rel="icon" type="image/x-icon" href="../resources/icons/1.ico">
+    <title>Privacy &amp; Info Legali — Tabboz Mobile</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #008080;
+            color: #1f2937;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.55;
+            -webkit-text-size-adjust: 100%;
+        }
+        .page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)) 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            min-height: 44px;
+            background: #c0c0c0;
+            color: #111827;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            border: 2px solid;
+            border-color: #ffffff #404040 #404040 #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        .back-btn:active {
+            border-color: #404040 #ffffff #ffffff #404040;
+            transform: translateY(1px);
+        }
+        .hero-card {
+            background: #ffffff;
+            border: 2px solid #004d4d;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        }
+        .hero-titlebar {
+            background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+            color: #ffffff;
+            padding: 10px 14px;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 0.2px;
+        }
+        .hero-body {
+            padding: 14px 16px;
+        }
+        .hero-body h1 {
+            margin: 0 0 8px 0;
+            font-size: 20px;
+            color: #004d4d;
+        }
+        .en-summary {
+            margin: 0;
+            padding: 10px 12px;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #134e4a;
+        }
+        .card {
+            background: #ffffff;
+            border: 2px solid #004d4d;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #005a5a;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 6px;
+        }
+        .card p {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+        .card ul {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+            font-size: 14px;
+        }
+        .card ul:last-child {
+            margin-bottom: 0;
+        }
+        .card li {
+            margin-bottom: 6px;
+        }
+        .card li:last-child {
+            margin-bottom: 0;
+        }
+        code {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 12.5px;
+            word-break: break-word;
+        }
+        a {
+            color: #005a5a;
+            font-weight: 600;
+        }
+        .notice-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            color: #78350f;
+            margin-top: 8px;
+        }
+        .bottom-bar {
+            display: flex;
+            justify-content: center;
+            padding-top: 4px;
+        }
+        .bottom-bar .back-btn {
+            width: 100%;
+            max-width: 320px;
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="top-bar">
+            <a class="back-btn" href="./">← Torna al gioco</a>
+        </div>
+
+        <section class="hero-card">
+            <div class="hero-titlebar">🔒 Privacy &amp; Info Legali — Tabboz Mobile</div>
+            <div class="hero-body">
+                <h1>Informativa Privacy e Note Legali (GDPR / ePrivacy)</h1>
+                <p class="en-summary">
+                    <strong>English summary:</strong> Tabboz Mobile is a static, client-side PWA hosted on GitHub Pages.
+                    It sets <strong>zero cookies</strong>, loads <strong>zero third-party scripts, fonts, CDNs, or analytics</strong>,
+                    and generates the "Patente del Tabbozzo" image <strong>100% locally</strong> via HTML5 Canvas.
+                    Only strictly necessary local storage (<code>localStorage</code> and Service Worker Cache API) is used for saves and offline play (ePrivacy Art. 5(3)).
+                    GitHub Pages logs IP addresses in technical server logs for security and delivery (GDPR Art. 13).
+                </p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>1. Titolare del trattamento e contatti</h2>
+            <p>
+                Il manutentore di questo fork web/mobile di Tabboz Simulator è <strong>Alessandro Linzi</strong>.
+            </p>
+            <p>
+                Per richieste relative alla privacy o all'esercizio dei diritti previsti dal Regolamento (UE) 2016/679 (GDPR), puoi contattare il manutentore su GitHub:
+            </p>
+            <ul>
+                <li>Segnalazioni / richieste: <a href="https://github.com/linzialessandro/Tabboz_mobile/issues" target="_blank" rel="noopener noreferrer">github.com/linzialessandro/Tabboz_mobile/issues</a></li>
+                <li>Profilo GitHub: <a href="https://github.com/linzialessandro" target="_blank" rel="noopener noreferrer">@linzialessandro</a></li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>2. Zero cookie, zero tracciamento e zero terze parti</h2>
+            <ul>
+                <li><strong>Nessun cookie</strong> (né di profilazione, né analitico, né tecnico).</li>
+                <li><strong>Nessun analytics o telemetria</strong> di alcun tipo.</li>
+                <li><strong>Nessuna richiesta verso terze parti:</strong> nessun font esterno, nessun CDN, nessun pixel o SDK di terze parti.</li>
+                <li><strong>Generazione 100% locale:</strong> anche la <em>"Patente del Tabbozzo"</em> viene generata interamente sul tuo dispositivo tramite HTML5 Canvas, senza inviare dati a server esterni.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>3. Archiviazione locale strettamente necessaria (ePrivacy)</h2>
+            <p>
+                Ai sensi dell'<strong>art. 5(3) della Direttiva ePrivacy (2002/58/CE)</strong> e delle <strong>Linee guida del Garante Privacy del 10 giugno 2021</strong>, l'app utilizza esclusivamente archiviazione tecnica locale strettamente necessaria al funzionamento del gioco:
+            </p>
+            <ul>
+                <li><code>HKEY_CURRENT_USER\Software\Obscured Truckware\Tabboz Simulator 32\*</code> (<code>localStorage</code>) — stato corrente della partita.</li>
+                <li><code>tabboz_slot_1</code>, <code>tabboz_slot_2</code>, <code>tabboz_slot_3</code> (<code>localStorage</code>) — slot di salvataggio espliciti gestiti dall'utente.</li>
+                <li><code>tabboz_mobile_intro_dismissed</code> (<code>localStorage</code>) — memorizza la chiusura del banner introduttivo.</li>
+                <li><code>tabboz-mobile-*</code> (Cache API del Service Worker) — cache locale per consentire il funzionamento offline della PWA.</li>
+            </ul>
+            <p>
+                Poiché lo storage è esclusivamente tecnico/strettamente necessario e non viene installato alcun cookie o strumento di profilazione, <strong>non è richiesto un banner cookie</strong>.
+            </p>
+            <p>
+                <strong>Come cancellare tutti i dati:</strong> puoi eliminare gli slot salvati da <em>Gestione Salvataggi</em> (pulsante 💾) oppure cancellare completamente i dati del sito (<em>Archiviazione locale / Cache</em>) dalle impostazioni del tuo browser.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>4. Hosting su GitHub Pages (GDPR art. 13)</h2>
+            <p>
+                Questo sito statico è ospitato su <strong>GitHub Pages</strong> (GitHub, Inc., USA). Per finalità tecniche di sicurezza, erogazione del servizio e prevenzione abusi, GitHub registra automaticamente gli indirizzi IP nei propri log tecnici di server, in conformità al <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a> e all'<strong>EU-US Data Privacy Framework (DPF)</strong>.
+            </p>
+            <p>
+                Il manutentore di Tabboz Mobile non ha accesso ai log di server né agli indirizzi IP dei visitatori.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>5. Licenze Open Source e attribuzioni</h2>
+            <ul>
+                <li><strong>Tabboz Simulator</strong> è distribuito sotto licenza <strong>GNU GPL-3.0</strong>. Autori originali (1997–2001): <strong>Andrea Bonomi &amp; Emanuele Caccialanza</strong> — <em>Obscured Truckware</em>. Repository upstream: <a href="https://github.com/andreax79/tabboz" target="_blank" rel="noopener noreferrer">github.com/andreax79/tabboz</a>.</li>
+                <li><strong>Bridge Win32 mobile:</strong> deriva da <strong>Novantotto</strong>, distribuito sotto licenza <strong>MPL-2.0</strong>.</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>6. Nota satirica e storica (1997)</h2>
+            <p>
+                Tabboz Simulator è un'opera satirica e parodistica degli anni '90 sulla cultura giovanile milanese. Conserva fedelmente linguaggio e situazioni fittizie d'epoca (ad esempio <em>"sizze"</em> e risse immaginarie).
+            </p>
+            <div class="notice-box">
+                ⚠️ Consigliato a un pubblico consapevole (<strong>14+</strong>). Nessun acquisto in-app, nessuna pubblicità, nessuna raccolta di dati personali.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>7. Diritti dell'interessato e reclamo (GDPR artt. 15–22)</h2>
+            <p>
+                Ai sensi degli <strong>artt. 15–22 del GDPR</strong>, l'interessato ha diritto di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione, ove applicabile. I dati di gioco risiedono esclusivamente sul dispositivo dell'utente.
+            </p>
+            <p>
+                Resta sempre salvo il diritto di proporre reclamo al <strong>Garante per la protezione dei dati personali</strong>: <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">www.garanteprivacy.it</a>.
+            </p>
+        </section>
+
+        <div class="bottom-bar">
+            <a class="back-btn" href="./">← Torna al gioco</a>
+        </div>
+    </main>
+</body>
+</html>

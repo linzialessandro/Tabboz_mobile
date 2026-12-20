@@ -551,6 +551,43 @@ async function assertViralFeatures(page, label) {
         assert.deepStrictEqual(shortPortrait.dialogs, []);
         await shortPortrait.context.close();
 
+        const complianceCtx = await browser.newContext({
+            viewport: { width: 390, height: 844 },
+            hasTouch: true,
+            isMobile: true,
+            deviceScaleFactor: 1
+        });
+        const compliancePage = await complianceCtx.newPage();
+        compliancePage.setDefaultTimeout(20000);
+        const allowedOrigin = new URL(BASE).origin;
+        const thirdPartyRequests = [];
+        compliancePage.on('request', (req) => {
+            const url = req.url();
+            if (/^https?:\/\//i.test(url) && new URL(url).origin !== allowedOrigin) {
+                thirdPartyRequests.push(url);
+            }
+        });
+        openPages.push({ page: compliancePage, label: 'compliance', errors: [], dialogs: [], consoleErrors: [] });
+
+        const rootUrl = BASE.replace(/\/mobile\/?$/, '/');
+        await compliancePage.goto(rootUrl, { waitUntil: 'domcontentloaded' });
+        await compliancePage.waitForTimeout(300);
+
+        const privacyResp = await compliancePage.goto(BASE + 'privacy.html', { waitUntil: 'domcontentloaded' });
+        assert.ok(privacyResp && privacyResp.status() === 200, 'privacy.html must return HTTP 200');
+        const privacyText = await compliancePage.locator('body').innerText();
+        assert.ok(privacyText.includes('Privacy & Info Legali'), 'privacy.html must contain Privacy & Info Legali');
+        assert.ok(privacyText.includes('GDPR'), 'privacy.html must contain GDPR');
+
+        await compliancePage.goto(BASE, { waitUntil: 'domcontentloaded' });
+        const splashPrivacy = compliancePage.locator('a.splash-privacy-link[href="privacy.html"]');
+        await splashPrivacy.waitFor({ state: 'visible', timeout: 45000 });
+
+        assert.deepStrictEqual(thirdPartyRequests, [], 'must make zero third-party requests: ' + JSON.stringify(thirdPartyRequests));
+        const cookies = await complianceCtx.cookies();
+        assert.deepStrictEqual(cookies, [], 'must set zero cookies: ' + JSON.stringify(cookies));
+        await complianceCtx.close();
+
         console.log('e2e ok');
     } catch (err) {
         await capture(err);
