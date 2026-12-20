@@ -6,7 +6,7 @@
 (function (root) {
     'use strict';
     root.TabbozMobile = root.TabbozMobile || {};
-    root.TabbozMobile.ASSET_VERSION = '48';
+    root.TabbozMobile.ASSET_VERSION = '50';
 
     var inBrowser = typeof document !== 'undefined' && document.currentScript;
     if (!inBrowser) return;
@@ -34,6 +34,7 @@
     var scripts = [
         'js/config.js',
         'js/ui-kit.js',
+        'js/share-card.js',
         'js/screens/register.js',
         'js/screens/home.js',
         'js/screens/life.js',

@@ -298,6 +298,36 @@ async function assertPinnedActions(session) {
     await closeToDashboard('.window.dlg-70', '.window.dlg-7');
 }
 
+async function assertViralFeatures(page, label) {
+    const rankPill = page.locator('.dashboard-rank-pill');
+    await rankPill.waitFor({ state: 'visible' });
+    const pillText = (await rankPill.innerText()).trim();
+    assert.ok(pillText.length > 0, label + ' rank pill must have non-empty text');
+
+    await rankPill.tap();
+    await page.locator('#patente-modal').waitFor({ state: 'visible' });
+    const canvasDims = await page.locator('#patente-modal canvas.patente-preview-canvas').evaluate((c) => ({
+        width: c.width,
+        height: c.height
+    }));
+    assert.strictEqual(canvasDims.width, 900, label + ' patente canvas width must be 900');
+    assert.strictEqual(canvasDims.height, 1400, label + ' patente canvas height must be 1400');
+
+    await page.goBack({ waitUntil: 'commit' });
+    await page.waitForFunction(() => !document.getElementById('patente-modal'));
+    assert.ok(await page.locator('.window.dlg-1').isVisible(), label + ' dashboard must remain visible after closing patente modal');
+
+    const introCard = page.locator('.dashboard-intro-card');
+    if (await introCard.isVisible().catch(() => false)) {
+        const dismissBtn = introCard.locator('.intro-dismiss-btn');
+        await dismissBtn.scrollIntoViewIfNeeded();
+        await dismissBtn.tap();
+        await page.waitForFunction(() => !document.querySelector('.dashboard-intro-card'));
+        const dismissed = await page.evaluate(() => localStorage.getItem('tabboz_mobile_intro_dismissed'));
+        assert.strictEqual(dismissed, '1', label + ' intro dismiss must persist in localStorage');
+    }
+}
+
 (async () => {
     clearShots();
     let browser;
@@ -344,6 +374,7 @@ async function assertPinnedActions(session) {
         // advances the calendar from 30/9 to 1/10, which would look like the
         // old "invented 1/10" bug if this ran first.
         await assertPinnedActions(phone);
+        await assertViralFeatures(phone.page, '390x844');
 
         await phone.page.locator('button', { hasText: 'Scuola' }).tap();
         const studia = phone.page.locator('button', { hasText: 'Studia' });
@@ -485,6 +516,7 @@ async function assertPinnedActions(session) {
         });
         assert.strictEqual(nav.length, 8);
         assert.ok(nav.every(Boolean), 'landscape dashboard buttons must be on screen');
+        await assertViralFeatures(land.page, '844x390');
         assert.deepStrictEqual(land.errors, []);
         assert.deepStrictEqual(land.dialogs, []);
         await land.context.close();
@@ -514,6 +546,7 @@ async function assertPinnedActions(session) {
         });
         assert.strictEqual(shortHits.length, 9, 'expected 8 nav buttons + Info button at 360x640');
         assert.ok(shortHits.every((h) => h.ok), '360x640 dashboard buttons must pass elementFromPoint: ' + JSON.stringify(shortHits));
+        await assertViralFeatures(shortPortrait.page, '360x640');
         assert.deepStrictEqual(shortPortrait.errors, []);
         assert.deepStrictEqual(shortPortrait.dialogs, []);
         await shortPortrait.context.close();

@@ -799,7 +799,7 @@
     }
 
     function isSaveUi(target) {
-        return !!(target && target.closest && target.closest('#save-manager-modal, .save-manager-floating-btn'));
+        return !!(target && target.closest && target.closest('#save-manager-modal, .save-manager-floating-btn, #patente-modal, .patente-trigger-btn, .intro-dismiss-btn'));
     }
 
     function eventListenerSetup() {
@@ -898,6 +898,10 @@
 
     function onHistoryPop() {
         try {
+            if (document.getElementById('patente-modal') && TM.shareCard && typeof TM.shareCard.closeModal === 'function') {
+                TM.shareCard.closeModal();
+                return;
+            }
             if (document.getElementById('save-manager-modal') && window.SaveManager && typeof window.SaveManager.closeModal === 'function') {
                 window.SaveManager.closeModal();
                 return;

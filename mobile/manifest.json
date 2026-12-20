@@ -1,7 +1,7 @@
 {
   "name": "Tabboz Simulator",
   "short_name": "Tabboz",
-  "description": "Il simulatore di vita del tabbozzo milanese - Versione Mobile",
+  "description": "Il leggendario simulatore del tabbozzo milanese anni 90, ora gratis sul telefono. Fai soldi in Lire, trucca lo scooter, conquista la tipa e condividi la tua Patente!",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,6 +10,17 @@
   "theme_color": "#008080",
   "lang": "it",
   "categories": ["games", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Gioca a Tabboz Mobile",
+      "short_name": "Gioca",
+      "description": "Apri subito Tabboz Simulator sul telefono",
+      "url": "./index.html",
+      "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    }
+  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -34,6 +34,30 @@
     display: none !important;
 }
 
+.window.dlg-1 .title-bar {
+    position: relative;
+}
+
+.dashboard-patente-top-btn {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 4px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: rgba(0, 77, 77, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    font-size: 20px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
 .window.dlg-1 .title-bar-controls button[aria-label="Minimize"],
 .window.dlg-1 .title-bar-controls button[aria-label="Maximize"],
 .window.dlg-1 .title-bar-controls button[aria-label="Close"] {
@@ -58,6 +82,24 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
+}
+
+.dashboard-rank-pill {
+    margin-top: 2px;
+    padding: 5px 12px;
+    min-height: 30px;
+    border-radius: 999px;
+    border: 1.5px solid var(--rank-accent, #0f766e);
+    background: #f0fdfa;
+    color: var(--rank-accent, #0f766e);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.2px;
+    box-shadow: none;
 }
 
 .window.dlg-1 .control102 {
@@ -187,6 +229,41 @@
     background: #e2eeee !important;
     transform: scale(0.96) !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dashboard-intro-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: #78350f;
+}
+
+.dashboard-intro-card .intro-title {
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.dashboard-intro-card .intro-text {
+    line-height: 1.35;
+}
+
+.intro-dismiss-btn {
+    align-self: flex-end;
+    background: #006666;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    min-height: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: none;
 }
 
 .window.dlg-1 button.control120 {
@@ -399,16 +476,28 @@
 
 /* Short portrait phones (e.g. 360×640): compact hero + buttons so Compagnia, Famiglia, and Info stay above the fold. */
 @media (max-height: 760px) {
+    .window.dlg-1 .window-body {
+        padding-top: 6px;
+    }
+
     .window.dlg-1 .mobile-dashboard-container {
-        gap: 8px;
-        padding-bottom: 12px;
+        gap: 5px;
+        padding-bottom: 8px;
     }
 
     .dashboard-header-card {
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: center;
-        gap: 10px;
-        padding: 6px 12px;
+        gap: 4px 10px;
+        padding: 4px 10px;
+    }
+
+    .dashboard-rank-pill {
+        margin-top: 0;
+        padding: 2px 10px;
+        min-height: 24px;
+        font-size: 11px;
     }
 
     .window.dlg-1 .control102,
@@ -417,33 +506,54 @@
     }
 
     .window.dlg-1 canvas.control101 {
-        width: 96px !important;
-        min-width: 96px !important;
-        height: 212px !important;
+        width: 82px !important;
+        min-width: 82px !important;
+        height: 174px !important;
     }
 
     .dashboard-stats-col {
-        gap: 4px;
+        gap: 3px;
     }
 
     .stat-card {
-        padding: 4px 10px;
+        padding: 3px 8px;
+        font-size: 12px;
     }
 
     .dashboard-nav-grid {
-        gap: 6px;
+        gap: 5px;
         margin-top: 0;
     }
 
     .dashboard-nav-grid button {
-        height: 42px !important;
-        min-height: 42px !important;
+        height: 40px !important;
+        min-height: 40px !important;
         font-size: 14px !important;
     }
 
+    .dashboard-intro-card {
+        padding: 6px 8px;
+        gap: 3px;
+        font-size: 11px;
+    }
+
+    .dashboard-intro-card .intro-title {
+        font-size: 11px;
+    }
+
+    .dashboard-intro-card .intro-text {
+        line-height: 1.25;
+    }
+
+    .intro-dismiss-btn {
+        padding: 3px 10px;
+        min-height: 24px;
+        font-size: 11px;
+    }
+
     .window.dlg-1 button.control120 {
-        height: 38px !important;
-        min-height: 38px !important;
+        height: 34px !important;
+        min-height: 34px !important;
         margin-top: 0 !important;
     }
 }
@@ -458,19 +568,34 @@
 
     .dashboard-header-card {
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: center;
-        gap: 12px;
+        gap: 6px 12px;
         padding: 4px 12px;
     }
 
     .dashboard-hero-row {
-        max-height: 108px;
+        align-items: center;
     }
 
-    .window.dlg-1 canvas.control101 {
-        width: 64px !important;
-        min-width: 64px !important;
-        height: 96px !important;
+    .window.dlg-1 canvas.control101,
+    .window.dlg-1 .dashboard-hero-row canvas {
+        width: 56px !important;
+        min-width: 56px !important;
+        height: 92px !important;
+        max-height: 92px !important;
+        object-fit: contain;
+    }
+
+    .dashboard-stats-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+    }
+
+    .stat-card {
+        padding: 5px 8px;
+        font-size: 12px;
     }
 
     .dashboard-nav-grid {
