@@ -92,9 +92,37 @@
             patenteTopBtn.textContent = '🪪';
             patenteTopBtn.addEventListener('click', () => {
                 vibrateLight(10);
+                if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
                 if (TM.shareCard) TM.shareCard.openModal();
             });
             titleBar.appendChild(patenteTopBtn);
+        }
+        if (titleBar && !titleBar.querySelector('.dashboard-sfx-top-btn')) {
+            const sfxTopBtn = document.createElement('button');
+            sfxTopBtn.type = 'button';
+            sfxTopBtn.id = 'dashboard-sfx-toggle';
+            sfxTopBtn.className = 'dashboard-sfx-top-btn';
+            function syncSfxButton() {
+                const enabled = TM.sfx ? TM.sfx.isEnabled() : true;
+                const label = enabled ? 'Disattiva effetti sonori' : 'Attiva effetti sonori';
+                sfxTopBtn.textContent = enabled ? '🔊' : '🔇';
+                sfxTopBtn.title = label;
+                sfxTopBtn.setAttribute('aria-label', label);
+                sfxTopBtn.setAttribute('aria-pressed', String(enabled));
+                sfxTopBtn.classList.toggle('sfx-muted', !enabled);
+            }
+            sfxTopBtn.addEventListener('click', () => {
+                vibrateLight(8);
+                const nextEnabled = (TM.sfx && typeof TM.sfx.toggleEnabled === 'function')
+                    ? TM.sfx.toggleEnabled()
+                    : true;
+                syncSfxButton();
+                if (nextEnabled && TM.sfx && typeof TM.sfx.playTap === 'function') {
+                    TM.sfx.playTap();
+                }
+            });
+            titleBar.appendChild(sfxTopBtn);
+            syncSfxButton();
         }
 
         const headerCard = document.createElement('div');
@@ -107,6 +135,7 @@
         rankPill.id = 'dashboard-rank-pill';
         rankPill.addEventListener('click', () => {
             vibrateLight(10);
+            if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
             if (TM.shareCard) TM.shareCard.openModal();
         });
         headerCard.appendChild(rankPill);
@@ -176,7 +205,10 @@
         [btnScooter, btnNegozi, btnDisco, btnScuola, btnLavoro, btnTipa, btnCompagnia, btnFamiglia]
             .filter(Boolean)
             .forEach((btn) => {
-                btn.addEventListener('click', () => vibrateLight(8), { passive: true });
+                btn.addEventListener('click', () => {
+                    vibrateLight(8);
+                    if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
+                }, { passive: true });
             });
         container.appendChild(navGrid);
 
@@ -184,7 +216,108 @@
             resetElement(btnAbout);
             btnAbout.innerHTML = 'ℹ️ Info su Tabboz Simulator';
             attachButtonHandler(btnAbout, 120, hWnd);
+            btnAbout.addEventListener('click', () => {
+                vibrateLight(8);
+                if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
+            }, { passive: true });
             container.appendChild(btnAbout);
+        }
+
+        let sfidaToken = null;
+        try {
+            sfidaToken = new URLSearchParams(window.location.search).get('sfida');
+        } catch (e) {}
+        let activeSfida = (sfidaToken && TM.shareCard && typeof TM.shareCard.decodeSfida === 'function')
+            ? TM.shareCard.decodeSfida(sfidaToken)
+            : null;
+        let sfidaWonCelebrated = false;
+        let sfidaBannerEl = null;
+        let sfidaStatusEl = null;
+        let sfidaProgressFillEl = null;
+        let sfidaWinBtnEl = null;
+
+        if (activeSfida) {
+            sfidaBannerEl = document.createElement('div');
+            sfidaBannerEl.id = 'sfida-banner';
+            sfidaBannerEl.className = 'dashboard-sfida-card';
+
+            const sfidaHeaderRow = document.createElement('div');
+            sfidaHeaderRow.className = 'sfida-header-row';
+
+            sfidaStatusEl = document.createElement('span');
+            sfidaStatusEl.className = 'sfida-status-text';
+
+            const sfidaDismissBtn = document.createElement('button');
+            sfidaDismissBtn.type = 'button';
+            sfidaDismissBtn.className = 'sfida-dismiss-btn';
+            sfidaDismissBtn.textContent = '✕';
+            sfidaDismissBtn.setAttribute('aria-label', 'Chiudi sfida');
+            sfidaDismissBtn.addEventListener('click', () => {
+                activeSfida = null;
+                if (sfidaBannerEl && sfidaBannerEl.parentNode) {
+                    sfidaBannerEl.parentNode.removeChild(sfidaBannerEl);
+                }
+            });
+
+            sfidaHeaderRow.appendChild(sfidaStatusEl);
+            sfidaHeaderRow.appendChild(sfidaDismissBtn);
+
+            const sfidaTrack = document.createElement('div');
+            sfidaTrack.className = 'sfida-progress-track';
+            sfidaProgressFillEl = document.createElement('div');
+            sfidaProgressFillEl.className = 'sfida-progress-fill';
+            sfidaTrack.appendChild(sfidaProgressFillEl);
+
+            sfidaWinBtnEl = document.createElement('button');
+            sfidaWinBtnEl.type = 'button';
+            sfidaWinBtnEl.className = 'sfida-win-btn';
+            sfidaWinBtnEl.textContent = '🪪 Condividi vittoria';
+            sfidaWinBtnEl.style.display = 'none';
+            sfidaWinBtnEl.addEventListener('click', () => {
+                vibrateLight(10);
+                if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
+                if (TM.shareCard && typeof TM.shareCard.openModal === 'function') {
+                    TM.shareCard.openModal();
+                }
+            });
+
+            sfidaBannerEl.appendChild(sfidaHeaderRow);
+            sfidaBannerEl.appendChild(sfidaTrack);
+            sfidaBannerEl.appendChild(sfidaWinBtnEl);
+            container.appendChild(sfidaBannerEl);
+        }
+
+        function updateSfidaBanner(rank) {
+            if (!activeSfida || !sfidaBannerEl || !sfidaBannerEl.parentNode) return;
+            const myScore = rank.score;
+            const target = activeSfida.s;
+            const won = myScore > target;
+            const pct = target > 0 ? Math.min(100, Math.max(0, Math.round((myScore / target) * 100))) : 100;
+
+            if (sfidaProgressFillEl) {
+                sfidaProgressFillEl.style.width = pct + '%';
+            }
+            if (won) {
+                sfidaBannerEl.classList.add('sfida-won');
+                if (sfidaStatusEl) {
+                    sfidaStatusEl.textContent = '🏆 Hai battuto ' + activeSfida.n + '! (' + myScore + ' vs ' + target + ' pt)';
+                }
+                if (sfidaWinBtnEl) {
+                    sfidaWinBtnEl.style.display = 'inline-flex';
+                }
+                if (!sfidaWonCelebrated) {
+                    sfidaWonCelebrated = true;
+                    if (TM.sfx && typeof TM.sfx.playFanfare === 'function') TM.sfx.playFanfare();
+                }
+            } else {
+                sfidaBannerEl.classList.remove('sfida-won');
+                if (sfidaStatusEl) {
+                    sfidaStatusEl.textContent = '⚔️ Sfida di ' + activeSfida.n + ': batti ' + activeSfida.r + ' (' + target + ' pt) — Tu: ' + myScore + ' pt';
+                }
+                if (sfidaWinBtnEl) {
+                    sfidaWinBtnEl.style.display = 'none';
+                }
+            }
         }
 
         let introDismissed = false;
@@ -224,13 +357,18 @@
 
             rankPill.textContent = rank.badge + ' ' + rank.title + ' · 🪪 Patente';
             rankPill.style.setProperty('--rank-accent', rank.color);
+            updateSfidaBanner(rank);
 
             if (emitDeltas && prevSnapshot) {
+                const soldiDelta = stats.soldiLire - prevSnapshot.soldiLire;
+                const figDelta = stats.figosita - prevSnapshot.figosita;
+                const repDelta = stats.reputazione - prevSnapshot.reputazione;
+                const studioDelta = stats.studio - prevSnapshot.studio;
                 const diffs = [
-                    { label: 'L.', delta: stats.soldiLire - prevSnapshot.soldiLire, isLire: true },
-                    { label: 'Fig', delta: stats.figosita - prevSnapshot.figosita, isLire: false },
-                    { label: 'Rep', delta: stats.reputazione - prevSnapshot.reputazione, isLire: false },
-                    { label: 'Studio', delta: stats.studio - prevSnapshot.studio, isLire: false }
+                    { label: 'L.', delta: soldiDelta, isLire: true },
+                    { label: 'Fig', delta: figDelta, isLire: false },
+                    { label: 'Rep', delta: repDelta, isLire: false },
+                    { label: 'Studio', delta: studioDelta, isLire: false }
                 ];
                 const pills = [];
                 diffs.forEach((item) => {
@@ -239,7 +377,18 @@
                         if (text) pills.push({ text, positive: item.delta > 0 });
                     }
                 });
-                if (pills.length) emitDeltaPills(pills);
+                if (pills.length) {
+                    emitDeltaPills(pills);
+                    if (TM.sfx) {
+                        if (soldiDelta > 0) {
+                            if (typeof TM.sfx.playCash === 'function') TM.sfx.playCash();
+                        } else if (figDelta > 0 || repDelta > 0 || studioDelta > 0) {
+                            if (typeof TM.sfx.playPositive === 'function') TM.sfx.playPositive();
+                        } else if (soldiDelta < 0 || figDelta < 0 || repDelta < 0 || studioDelta < 0) {
+                            if (typeof TM.sfx.playNegative === 'function') TM.sfx.playNegative();
+                        }
+                    }
+                }
             }
 
             prevSnapshot = {

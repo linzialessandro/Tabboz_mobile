@@ -22,7 +22,10 @@ Tabboz Mobile è progettato secondo il principio di *privacy by design*:
 - **Nessun cookie** (né di profilazione, né analitico, né tecnico).
 - **Nessun sistema di analytics o telemetria.**
 - **Nessun font esterno, CDN, pixel di tracciamento o SDK di terze parti:** tutte le risorse necessarie al funzionamento del gioco sono servite direttamente dallo stesso dominio.
-- **Elaborazione 100% locale:** anche la generazione della **"Patente del Tabbozzo"** (immagine condivisibile delle statistiche di gioco) avviene interamente sul dispositivo dell'utente tramite HTML5 Canvas, senza inviare alcun dato a server esterni.
+- **Elaborazione 100% locale:**
+  - sia la **"Patente del Tabbozzo"** sia le card condivisibili **"Disastro del Giorno"** vengono generate interamente sul dispositivo dell'utente tramite HTML5 Canvas, senza inviare alcun dato a server esterni;
+  - gli effetti sonori retro sono sintetizzati al 100% localmente tramite **WebAudio API**, senza caricare file audio esterni;
+  - i link di sfida tra amici (`?sfida=...`) vengono decodificati e confrontati al 100% lato client nel browser, con zero tracciamento o archiviazione lato server.
 
 ---
 
@@ -34,6 +37,7 @@ Ai sensi dell'**art. 5(3) della Direttiva 2002/58/CE (Direttiva ePrivacy)** e de
   - `HKEY_CURRENT_USER\Software\Obscured Truckware\Tabboz Simulator 32\*` — stato corrente della partita (registro emulato del simulatore).
   - `tabboz_slot_1`, `tabboz_slot_2`, `tabboz_slot_3` — slot di salvataggio espliciti gestiti dall'utente.
   - `tabboz_mobile_intro_dismissed` — preferenza tecnica che memorizza la chiusura del banner introduttivo.
+  - `tabboz_mobile_sfx_enabled` — preferenza tecnica locale per attivare o silenziare gli effetti sonori WebAudio (valore `1` o `0`).
 - **Cache API del Service Worker**:
   - `tabboz-mobile-*` — cache locale dei file dell'applicazione per consentire il funzionamento offline della PWA.
 

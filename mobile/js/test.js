@@ -48,8 +48,13 @@ const {
     computeTabbozRank,
     computeBadges,
     formatDeltaPill,
-    buildShareText
+    buildShareText,
+    encodeSfida,
+    decodeSfida,
+    buildSfidaUrl,
+    buildSfidaShareText
 } = require('./share-card.js');
+const sfx = require('./sfx.js');
 
 let passed = 0;
 function test(name, fn) {
@@ -371,6 +376,153 @@ test('share-card readLiveStats ignores empty object registry entries', () => {
     assert.notStrictEqual(stats.tipa, '[object Object]');
     assert.strictEqual(stats.scooter, 'Nessuno');
     assert.strictEqual(stats.hasScooter, false);
+});
+
+test('share-card encodeSfida / decodeSfida round-trips Italian and unicode names', () => {
+    const stats = {
+        name: 'Nicolò Èrà',
+        soldiLire: 250000,
+        figosita: 60,
+        reputazione: 70,
+        studio: 50,
+        hasScooter: true,
+        hasTipa: false
+    };
+    const rank = computeTabbozRank(stats);
+    const token = encodeSfida(stats);
+    assert.strictEqual(typeof token, 'string');
+    assert.ok(token.length > 0 && token.length <= 600);
+    const decoded = decodeSfida(token);
+    assert.deepStrictEqual(decoded, {
+        n: 'Nicolò Èrà',
+        r: rank.title,
+        s: rank.score,
+        l: 250000,
+        f: 60,
+        p: 70,
+        u: 50
+    });
+});
+
+test('share-card decodeSfida rejects malformed, invalid, oversized, or incomplete tokens', () => {
+    const toB64Url = (str) => Buffer.from(str, 'utf8')
+        .toString('base64')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/g, '');
+
+    assert.strictEqual(decodeSfida(''), null);
+    assert.strictEqual(decodeSfida(null), null);
+    assert.strictEqual(decodeSfida(undefined), null);
+    assert.strictEqual(decodeSfida(12345), null);
+    assert.strictEqual(decodeSfida({}), null);
+    assert.strictEqual(decodeSfida('A'.repeat(601)), null);
+    assert.strictEqual(decodeSfida('!!!not-base64!!!'), null);
+    assert.strictEqual(decodeSfida('A'), null);
+    assert.strictEqual(decodeSfida(toB64Url('[1,2,3]')), null);
+    assert.strictEqual(decodeSfida(toB64Url('"hello"')), null);
+    assert.strictEqual(decodeSfida(toB64Url('42')), null);
+    assert.strictEqual(decodeSfida(toB64Url('null')), null);
+    assert.strictEqual(decodeSfida(toB64Url(JSON.stringify({ n: 'Piero', r: 'Zarro', s: 50 }))), null);
+    assert.strictEqual(
+        decodeSfida(toB64Url(JSON.stringify({ n: 'Piero', r: 'Zarro', s: '50', l: 0, f: 0, p: 0, u: 0 }))),
+        null
+    );
+});
+
+test('share-card encodeSfida / decodeSfida sanitizes XSS chars and truncates long names', () => {
+    const xssToken = encodeSfida({
+        name: '<script>"alert(\'1\')"\u0000\u0007</script>',
+        soldiLire: 10000,
+        figosita: 10,
+        reputazione: 20,
+        studio: 30
+    });
+    const xssDecoded = decodeSfida(xssToken);
+    assert.ok(xssDecoded);
+    assert.strictEqual(xssDecoded.n.includes('<'), false);
+    assert.strictEqual(xssDecoded.n.includes('>'), false);
+    assert.strictEqual(xssDecoded.n.includes('"'), false);
+    assert.strictEqual(xssDecoded.n.includes("'"), false);
+    assert.strictEqual(xssDecoded.n.includes('\u0000'), false);
+    assert.strictEqual(xssDecoded.n.includes('\u0007'), false);
+
+    const longName = 'SuperTabbozzoDiVialeFaenza1997ExtraLong';
+    const longDecoded = decodeSfida(encodeSfida({
+        name: longName,
+        soldiLire: 10000,
+        figosita: 10,
+        reputazione: 20,
+        studio: 30
+    }));
+    assert.ok(longDecoded);
+    assert.ok(longDecoded.n.length <= 24);
+    assert.strictEqual(longDecoded.n, longName.slice(0, 24));
+});
+
+test('share-card buildSfidaUrl produces a valid sfida URL with a decodable token', () => {
+    const stats = {
+        name: 'Beppe 97',
+        soldiLire: 250000,
+        figosita: 60,
+        reputazione: 70,
+        studio: 50,
+        hasScooter: true,
+        hasTipa: false
+    };
+    const prefix = 'https://linzialessandro.github.io/Tabboz_mobile/mobile/?sfida=';
+    const url = buildSfidaUrl(stats);
+    assert.ok(url.startsWith(prefix), 'sfida URL must start with ' + prefix);
+    const token = url.slice(prefix.length);
+    const decoded = decodeSfida(token);
+    assert.ok(decoded);
+    assert.strictEqual(decoded.n, 'Beppe 97');
+    assert.strictEqual(decoded.l, 250000);
+});
+
+test('share-card buildSfidaShareText includes name, rank, score, and sfida URL', () => {
+    const stats = {
+        name: 'Beppe 97',
+        soldiLire: 250000,
+        figosita: 60,
+        reputazione: 70,
+        studio: 50,
+        hasScooter: true,
+        hasTipa: false
+    };
+    const rank = computeTabbozRank(stats);
+    const text = buildSfidaShareText(stats, rank);
+    assert.ok(text.includes('Beppe 97'));
+    assert.ok(text.includes(rank.title));
+    assert.ok(text.includes(String(rank.score)));
+    assert.ok(text.includes(buildSfidaUrl(stats)));
+});
+
+test('sfx storage toggle and graceful Node no-ops without AudioContext', () => {
+    const store = {};
+    const mockStorage = {
+        getItem: (key) => (Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null),
+        setItem: (key, value) => { store[key] = String(value); }
+    };
+
+    assert.strictEqual(sfx.isEnabled(mockStorage), true);
+    assert.strictEqual(sfx.setEnabled(false, mockStorage), false);
+    assert.strictEqual(sfx.isEnabled(mockStorage), false);
+    assert.strictEqual(store[sfx.STORAGE_KEY], '0');
+    assert.strictEqual(sfx.toggleEnabled(mockStorage), true);
+    assert.strictEqual(sfx.isEnabled(mockStorage), true);
+    assert.strictEqual(store[sfx.STORAGE_KEY], '1');
+    assert.strictEqual(sfx.toggleEnabled(mockStorage), false);
+    assert.strictEqual(sfx.isEnabled(mockStorage), false);
+
+    assert.doesNotThrow(() => {
+        sfx.unlock();
+        sfx.playTap();
+        sfx.playCash();
+        sfx.playPositive();
+        sfx.playNegative();
+        sfx.playFanfare();
+    });
 });
 
 console.log('\n' + passed + ' tests passed');

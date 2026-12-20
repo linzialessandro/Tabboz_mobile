@@ -24,6 +24,10 @@
         const body = win.querySelector('.window-body') || win.querySelector('[class*="window-body"]');
         if (!body) return;
 
+        if (TM.sfx && typeof TM.sfx.playNegative === 'function') {
+            TM.sfx.playNegative();
+        }
+
         const img = body.querySelector('img.dlg_item') || body.querySelector('canvas') || body.querySelector('img');
         const btnOk = getButtonOk(body) || body.querySelector('button.control1') || body.querySelector('button');
 
@@ -34,6 +38,20 @@
                 return { el: st, top };
             })
             .sort((a, b) => a.top - b.top);
+
+        // Extract event metadata cleanly from the DOM before clearing body
+        const titleEl = win.querySelector('.title-bar-text');
+        const eventTitle = ((titleEl && titleEl.textContent) || '').trim() || 'Disastro a Milano!';
+        const locationStatic = statics.find(item => item.el.classList.contains('control111'));
+        const eventLocation = locationStatic ? (locationStatic.el.textContent || '').trim() : '';
+        const remainingTexts = statics
+            .filter(item => !item.el.classList.contains('control111'))
+            .map(item => (item.el.textContent || '').trim())
+            .filter(Boolean);
+        const allTexts = statics
+            .map(item => (item.el.textContent || '').trim())
+            .filter(Boolean);
+        const eventMessage = remainingTexts.join(' ').trim() || allTexts.join(' ').trim();
 
         const container = document.createElement('div');
         container.className = 'mobile-screen-container mobile-event-view';
@@ -73,8 +91,36 @@
             btnOk.className = 'dlg_item control1 button_ok mobile-btn primary';
             btnOk.innerHTML = '✓ Continua';
             attachButtonHandler(btnOk, 1, hWnd);
+            const btnShare = document.createElement('button');
+            btnShare.type = 'button';
+            btnShare.className = 'mobile-btn secondary event-share-btn';
+            btnShare.textContent = '📤 Condividi';
+            btnShare.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (TM.sfx && typeof TM.sfx.playTap === 'function') TM.sfx.playTap();
+                if (TM.shareCard && typeof TM.shareCard.openEventShareModal === 'function') {
+                    const liveTitleEl = win.querySelector('.title-bar-text');
+                    const liveTitle = ((liveTitleEl && liveTitleEl.textContent) || '').trim() || eventTitle;
+                    const liveLocation = (locationStatic && (locationStatic.el.textContent || '').trim()) || eventLocation;
+                    const liveRemaining = statics
+                        .filter(item => !item.el.classList.contains('control111'))
+                        .map(item => (item.el.textContent || '').trim())
+                        .filter(Boolean)
+                        .join(' ')
+                        .trim();
+                    const liveAll = statics
+                        .map(item => (item.el.textContent || '').trim())
+                        .filter(Boolean)
+                        .join(' ')
+                        .trim();
+                    const liveMessage = liveRemaining || liveAll || eventMessage;
+                    TM.shareCard.openEventShareModal({ title: liveTitle, location: liveLocation, message: liveMessage, imgEl: img || null });
+                }
+            });
             const bar = document.createElement('div');
             bar.className = 'mobile-bottom-bar';
+            bar.appendChild(btnShare);
             bar.appendChild(btnOk);
             container.appendChild(bar);
         }

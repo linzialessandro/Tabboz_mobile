@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const assert = require('assert');
+const { encodeSfida } = require('../js/share-card.js');
 
 const BASE = process.env.TABBOZ_URL || 'http://127.0.0.1:8080/mobile/';
 const NOME_KEY = 'HKEY_CURRENT_USER\\Software\\Obscured Truckware\\Tabboz Simulator 32\\Nome';
@@ -77,7 +78,7 @@ async function capture(err) {
     fs.writeFileSync(path.join(ARTIFACTS, 'error.txt'), lines.join('\n'));
 }
 
-async function boot(browser, width, height) {
+async function boot(browser, width, height, url = BASE, labelSuffix = '') {
     const context = await browser.newContext({
         viewport: { width, height },
         hasTouch: true,
@@ -97,14 +98,14 @@ async function boot(browser, width, height) {
         dialogs.push(dialog.type() + ': ' + dialog.message());
         dialog.accept().catch(() => {});
     });
-    const label = width + 'x' + height;
+    const label = width + 'x' + height + (labelSuffix ? '-' + labelSuffix : '');
     openPages.push({ page, label, errors, dialogs, consoleErrors });
 
     const started = Date.now();
     let lastErr = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-            await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 20000 });
+            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
             lastErr = null;
             break;
         } catch (err) {
@@ -313,6 +314,13 @@ async function assertViralFeatures(page, label) {
     assert.strictEqual(canvasDims.width, 900, label + ' patente canvas width must be 900');
     assert.strictEqual(canvasDims.height, 1400, label + ' patente canvas height must be 1400');
 
+    const sfidaBtn = page.locator('#patente-modal .patente-sfida-btn');
+    await sfidaBtn.waitFor({ state: 'visible' });
+    assert.ok(
+        (await sfidaBtn.innerText()).includes('Sfida un amico'),
+        label + ' patente modal must show ⚔️ Sfida un amico button'
+    );
+
     await page.goBack({ waitUntil: 'commit' });
     await page.waitForFunction(() => !document.getElementById('patente-modal'));
     assert.ok(await page.locator('.window.dlg-1').isVisible(), label + ' dashboard must remain visible after closing patente modal');
@@ -503,6 +511,52 @@ async function assertViralFeatures(page, label) {
         await phone.page.locator('button', { hasText: 'TOCCA PER GIOCARE' }).waitFor({ state: 'visible' });
         assert.deepStrictEqual(phone.errors, []);
         await phone.context.close();
+
+        const sfxSession = await boot(browser, 390, 844, BASE, 'sfx');
+        const sfxToggle = sfxSession.page.locator('#dashboard-sfx-toggle');
+        await sfxToggle.waitFor({ state: 'visible' });
+        await sfxToggle.tap();
+        assert.strictEqual((await sfxToggle.textContent()).trim(), '🔇', 'SFX toggle must become muted after tap');
+        const sfxStored = await sfxSession.page.evaluate(() => localStorage.getItem('tabboz_mobile_sfx_enabled'));
+        assert.strictEqual(sfxStored, '0', 'SFX mute state must be saved as 0 in localStorage');
+        await sfxSession.page.reload({ waitUntil: 'domcontentloaded' });
+        const startSfxReload = sfxSession.page.locator('button', { hasText: 'TOCCA PER GIOCARE' });
+        await startSfxReload.waitFor({ state: 'visible', timeout: 45000 });
+        await startSfxReload.tap();
+        await sfxSession.page.locator('.dashboard-nav-grid button', { hasText: 'Scuola' }).waitFor({
+            state: 'visible',
+            timeout: 20000
+        });
+        await sfxToggle.waitFor({ state: 'visible' });
+        assert.strictEqual((await sfxToggle.textContent()).trim(), '🔇', 'SFX toggle must stay muted after reload');
+        const sfxStoredAfterReload = await sfxSession.page.evaluate(() => localStorage.getItem('tabboz_mobile_sfx_enabled'));
+        assert.strictEqual(sfxStoredAfterReload, '0', 'SFX localStorage value must remain 0 after reload');
+        assert.deepStrictEqual(sfxSession.errors, []);
+        assert.deepStrictEqual(sfxSession.dialogs, []);
+        await sfxSession.context.close();
+
+        const sfidaToken = encodeSfida({
+            name: 'Beppe 97',
+            soldiLire: 250000,
+            figosita: 60,
+            reputazione: 70,
+            studio: 50,
+            hasScooter: true,
+            hasTipa: false
+        });
+        const sfidaSession = await boot(browser, 390, 844, BASE + '?sfida=' + encodeURIComponent(sfidaToken), 'sfida');
+        const sfidaBanner = sfidaSession.page.locator('#sfida-banner');
+        await sfidaBanner.waitFor({ state: 'visible' });
+        const sfidaText = await sfidaBanner.innerText();
+        assert.ok(sfidaText.includes('Sfida di Beppe 97'), 'sfida banner must include challenger name: ' + sfidaText);
+        assert.ok(sfidaText.includes('Tu:'), 'sfida banner must include player comparison: ' + sfidaText);
+        const sfidaDismiss = sfidaBanner.locator('.sfida-dismiss-btn');
+        await sfidaDismiss.scrollIntoViewIfNeeded();
+        await sfidaDismiss.tap();
+        await sfidaSession.page.waitForFunction(() => !document.getElementById('sfida-banner'));
+        assert.deepStrictEqual(sfidaSession.errors, []);
+        assert.deepStrictEqual(sfidaSession.dialogs, []);
+        await sfidaSession.context.close();
 
         const land = await boot(browser, 844, 390);
         await assertSystemBack(land);

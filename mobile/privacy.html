@@ -196,7 +196,9 @@
                 <li><strong>Nessun cookie</strong> (né di profilazione, né analitico, né tecnico).</li>
                 <li><strong>Nessun analytics o telemetria</strong> di alcun tipo.</li>
                 <li><strong>Nessuna richiesta verso terze parti:</strong> nessun font esterno, nessun CDN, nessun pixel o SDK di terze parti.</li>
-                <li><strong>Generazione 100% locale:</strong> anche la <em>"Patente del Tabbozzo"</em> viene generata interamente sul tuo dispositivo tramite HTML5 Canvas, senza inviare dati a server esterni.</li>
+                <li><strong>Generazione e grafica 100% locali:</strong> sia la <em>"Patente del Tabbozzo"</em> sia le card condivisibili <em>"Disastro del Giorno"</em> vengono generate interamente sul tuo dispositivo tramite HTML5 Canvas, senza inviare dati a server esterni.</li>
+                <li><strong>Audio retro 100% locale:</strong> gli effetti sonori vengono sintetizzati localmente nel browser tramite WebAudio API, senza alcun file audio esterno.</li>
+                <li><strong>Sfide tra amici 100% lato client:</strong> i link di sfida (<code>?sfida=...</code>) vengono decodificati e confrontati esclusivamente nel browser, con zero tracciamento o archiviazione lato server.</li>
             </ul>
         </section>
 
@@ -209,6 +211,7 @@
                 <li><code>HKEY_CURRENT_USER\Software\Obscured Truckware\Tabboz Simulator 32\*</code> (<code>localStorage</code>) — stato corrente della partita.</li>
                 <li><code>tabboz_slot_1</code>, <code>tabboz_slot_2</code>, <code>tabboz_slot_3</code> (<code>localStorage</code>) — slot di salvataggio espliciti gestiti dall'utente.</li>
                 <li><code>tabboz_mobile_intro_dismissed</code> (<code>localStorage</code>) — memorizza la chiusura del banner introduttivo.</li>
+                <li><code>tabboz_mobile_sfx_enabled</code> — preferenza tecnica locale per attivare o silenziare gli effetti sonori WebAudio (<code>1</code> / <code>0</code>).</li>
                 <li><code>tabboz-mobile-*</code> (Cache API del Service Worker) — cache locale per consentire il funzionamento offline della PWA.</li>
             </ul>
             <p>
