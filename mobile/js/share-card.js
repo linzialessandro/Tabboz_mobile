@@ -15,6 +15,8 @@
     let _currentCanvas = null;
     let _currentStats = null;
     let _currentRank = null;
+    let _modalMode = 'patente';
+    let _currentEventData = null;
 
     function clamp(value, min, max) {
         const n = Number(value);
@@ -269,6 +271,148 @@
             return `${sign}${formatted}k ${label}`;
         }
         return `${sign}${Math.round(abs)} ${label}`;
+    }
+
+    function sanitizeShortText(value, maxLen, fallback) {
+        const fb = fallback !== undefined ? String(fallback) : '';
+        if (value == null) return fb;
+        const raw = String(value);
+        let cleaned = '';
+        for (let i = 0; i < raw.length; i++) {
+            const code = raw.charCodeAt(i);
+            if (code <= 0x1f || code === 0x7f) continue;
+            const ch = raw[i];
+            if (ch === '<' || ch === '>' || ch === '"' || ch === "'") continue;
+            cleaned += ch;
+        }
+        cleaned = cleaned.replace(/\s+/g, ' ').trim();
+        if (typeof maxLen === 'number' && maxLen > 0 && cleaned.length > maxLen) {
+            cleaned = cleaned.slice(0, maxLen).trim();
+        }
+        return cleaned || fb;
+    }
+
+    function utf8ToBase64Url(str) {
+        const input = String(str);
+        let b64;
+        if (typeof TextEncoder !== 'undefined' && typeof btoa === 'function') {
+            const bytes = new TextEncoder().encode(input);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            b64 = btoa(binary);
+        } else if (typeof Buffer !== 'undefined') {
+            b64 = Buffer.from(input, 'utf8').toString('base64');
+        } else {
+            b64 = btoa(unescape(encodeURIComponent(input)));
+        }
+        return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    }
+
+    function base64UrlToUtf8(b64) {
+        let padded = String(b64).replace(/-/g, '+').replace(/_/g, '/');
+        const mod = padded.length % 4;
+        if (mod === 1) {
+            throw new Error('Invalid base64url length');
+        }
+        if (mod === 2) padded += '==';
+        else if (mod === 3) padded += '=';
+
+        if (typeof TextDecoder !== 'undefined' && typeof atob === 'function') {
+            const binary = atob(padded);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        }
+        if (typeof Buffer !== 'undefined') {
+            return Buffer.from(padded, 'base64').toString('utf8');
+        }
+        return decodeURIComponent(escape(atob(padded)));
+    }
+
+    function encodeSfida(stats) {
+        const s = stats || {};
+        const rank = computeTabbozRank(s);
+        const payload = {
+            n: sanitizeShortText(s.name, 24, 'Tabbozzo'),
+            r: sanitizeShortText(rank.title, 40, 'Pivello di Viale Faenza'),
+            s: clamp(Math.round(rank.score || 0), 0, 1000),
+            l: clamp(Math.round(s.soldiLire || 0), -1000000000, 1000000000),
+            f: clamp(Math.round(s.figosita || 0), 0, 1000),
+            p: clamp(Math.round(s.reputazione || 0), 0, 1000),
+            u: clamp(Math.round(s.studio || 0), 0, 1000)
+        };
+        return utf8ToBase64Url(JSON.stringify(payload));
+    }
+
+    function decodeSfida(token) {
+        if (typeof token !== 'string' || token.length === 0 || token.length > 600) {
+            return null;
+        }
+        if (!/^[A-Za-z0-9_-]+$/.test(token)) {
+            return null;
+        }
+        let parsed;
+        try {
+            const json = base64UrlToUtf8(token);
+            parsed = JSON.parse(json);
+        } catch (e) {
+            return null;
+        }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            return null;
+        }
+        const numericKeys = ['s', 'l', 'f', 'p', 'u'];
+        for (let i = 0; i < numericKeys.length; i++) {
+            const val = parsed[numericKeys[i]];
+            if (typeof val !== 'number' || !Number.isFinite(val)) {
+                return null;
+            }
+        }
+        return {
+            n: sanitizeShortText(parsed.n, 24, 'Tabbozzo'),
+            r: sanitizeShortText(parsed.r, 40, 'Tabbozzo'),
+            s: clamp(Math.round(parsed.s), 0, 1000),
+            l: clamp(Math.round(parsed.l), -1000000000, 1000000000),
+            f: clamp(Math.round(parsed.f), 0, 1000),
+            p: clamp(Math.round(parsed.p), 0, 1000),
+            u: clamp(Math.round(parsed.u), 0, 1000)
+        };
+    }
+
+    function buildSfidaUrl(stats) {
+        return `${PLAY_URL}?sfida=${encodeSfida(stats)}`;
+    }
+
+    function buildSfidaShareText(stats, rank) {
+        const s = stats || {};
+        const r = rank || computeTabbozRank(s);
+        const name = sanitizeShortText(s.name, 24, 'Tabbozzo');
+        const title = sanitizeShortText(r.title, 40, 'Pivello di Viale Faenza');
+        const score = clamp(Math.round(r.score || 0), 0, 1000);
+        const url = buildSfidaUrl(s);
+        return [
+            '⚔️ SFIDA TABBOZ MOBILE',
+            `${name} ti sfida! ${r.badge || '🔥'} ${title} (${score} pt)`,
+            `Riesci a battermi su Tabboz Simulator? ${url}`
+        ].join('\n');
+    }
+
+    function buildEventShareText(eventData, stats) {
+        const ev = eventData || {};
+        const s = stats || {};
+        const title = sanitizeShortText(ev.title, 80, 'Disastro del Giorno');
+        const msg = sanitizeShortText(ev.message, 160, 'Cronaca straordinaria da Milano \'97!');
+        const name = sanitizeShortText(s.name, 24, 'Tabbozzo');
+        return [
+            "📰 CRONACA DI MILANO '97 — DISASTRO DEL GIORNO",
+            `${title} (${name})`,
+            msg,
+            `Gioca gratis dal telefono: ${PLAY_URL}`
+        ].join('\n');
     }
 
     function buildShareText(stats, rank) {
@@ -636,10 +780,281 @@
         });
     }
 
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+        const limit = typeof maxLines === 'number' && maxLines > 0 ? maxLines : Infinity;
+        const paragraphs = String(text || '').split(/\r?\n/);
+        const lines = [];
+        let truncated = false;
+
+        for (let p = 0; p < paragraphs.length; p++) {
+            const words = paragraphs[p].trim().split(/\s+/).filter(Boolean);
+            if (words.length === 0) continue;
+            let current = '';
+            for (let i = 0; i < words.length; i++) {
+                const word = words[i];
+                const candidate = current ? `${current} ${word}` : word;
+                if (current && ctx.measureText(candidate).width > maxWidth) {
+                    lines.push(current);
+                    if (lines.length >= limit) {
+                        truncated = true;
+                        break;
+                    }
+                    current = word;
+                } else {
+                    current = candidate;
+                }
+            }
+            if (truncated) break;
+            if (current) {
+                lines.push(current);
+                if (lines.length >= limit) {
+                    if (p < paragraphs.length - 1) truncated = true;
+                    break;
+                }
+            }
+        }
+
+        if (truncated && lines.length > 0) {
+            let last = lines[lines.length - 1];
+            while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+                last = last.slice(0, -1).trimEnd();
+            }
+            lines[lines.length - 1] = `${last}…`;
+        }
+        return lines;
+    }
+
+    function renderEventCardCanvas(canvas, eventData, stats) {
+        if (!canvas) return canvas;
+        canvas.width = 900;
+        canvas.height = 1100;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return canvas;
+
+        const ev = eventData || {};
+        const s = stats || {};
+
+        // 1. Dark slate/newspaper outer frame
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(0, 0, 900, 1100);
+
+        // 2. Cream inner sheet
+        const sheetX = 32;
+        const sheetY = 32;
+        const sheetW = 836;
+        const sheetH = 1036;
+
+        ctx.fillStyle = '#fefce8';
+        roundRectPath(ctx, sheetX, sheetY, sheetW, sheetH, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, sheetX, sheetY, sheetW, sheetH, 18);
+        ctx.stroke();
+
+        // 3. Bold red header band & dark retro footer clipped to sheet
+        const headerH = 128;
+        const footerH = 148;
+        const footerY = sheetY + sheetH - footerH;
+
+        ctx.save();
+        roundRectPath(ctx, sheetX, sheetY, sheetW, sheetH, 18);
+        ctx.clip();
+
+        const headerGrad = ctx.createLinearGradient(sheetX, sheetY, sheetX + sheetW, sheetY + headerH);
+        headerGrad.addColorStop(0, '#b91c1c');
+        headerGrad.addColorStop(1, '#dc2626');
+        ctx.fillStyle = headerGrad;
+        ctx.fillRect(sheetX, sheetY, sheetW, headerH);
+
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(sheetX, sheetY + headerH - 6, sheetW, 6);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 42px "Segoe UI", Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText("📰 CRONACA DI MILANO '97", sheetX + sheetW / 2, sheetY + 52);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 20px "Courier New", monospace';
+        ctx.fillText('DISASTRO DEL GIORNO · EDIZIONE STRAORDINARIA', sheetX + sheetW / 2, sheetY + 98);
+
+        // Dark retro footer bar
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(sheetX, footerY, sheetW, footerH);
+
+        const padX = sheetX + 32;
+        const contentW = sheetW - 64;
+
+        ctx.fillStyle = '#f9fafb';
+        ctx.font = 'bold 22px "Segoe UI", Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`👤 ${s.name || 'Tabbozzo'}`, padX, footerY + 38);
+
+        if (s.date) {
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 20px "Courier New", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`📅 ${s.date}`, sheetX + sheetW - 32, footerY + 38);
+        }
+
+        // Stat chips (Soldi, Rep, Fig)
+        const chips = [
+            `💰 ${s.soldiText || formatLireFallback(s.soldiLire)}`,
+            `👑 Rep ${Math.round(Number(s.reputazione) || 0)}`,
+            `⭐ Fig ${Math.round(Number(s.figosita) || 0)}`
+        ];
+        const chipGap = 14;
+        const chipH = 38;
+        const chipY = footerY + 56;
+        const chipW = Math.floor((contentW - chipGap * (chips.length - 1)) / chips.length);
+        ctx.font = 'bold 19px "Courier New", monospace';
+        chips.forEach((chipText, idx) => {
+            const cx = padX + idx * (chipW + chipGap);
+            ctx.fillStyle = '#1f2937';
+            roundRectPath(ctx, cx, chipY, chipW, chipH, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2;
+            roundRectPath(ctx, cx, chipY, chipW, chipH, 10);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f9fafb';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(chipText, cx + chipW / 2, chipY + chipH / 2 + 1, chipW - 16);
+        });
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '18px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('linzialessandro.github.io/Tabboz_mobile/mobile/', sheetX + sheetW / 2, footerY + 122);
+
+        ctx.restore();
+
+        // 4. Optional location pill badge below header
+        let cursorY = sheetY + headerH + 20;
+        const locationText = ev.location ? String(ev.location).trim() : '';
+        if (locationText) {
+            const locLabel = `📍 ${locationText}`;
+            ctx.font = 'bold 20px "Courier New", monospace';
+            const locW = Math.min(contentW, ctx.measureText(locLabel).width + 38);
+            const locH = 38;
+            const locX = sheetX + (sheetW - locW) / 2;
+
+            ctx.fillStyle = '#111827';
+            roundRectPath(ctx, locX, cursorY, locW, locH, 19);
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            roundRectPath(ctx, locX, cursorY, locW, locH, 19);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(locLabel, locX + locW / 2, cursorY + locH / 2 + 1, locW - 24);
+
+            cursorY += locH + 18;
+        }
+
+        // 5. Optional pixel-art event image centered in a framed box
+        const imgEl = ev.imgEl;
+        const imgW = imgEl ? (imgEl.naturalWidth || imgEl.width || 0) : 0;
+        const imgH = imgEl ? (imgEl.naturalHeight || imgEl.height || 0) : 0;
+        if (imgEl && imgW > 0 && imgH > 0) {
+            const maxImgW = 640;
+            const maxImgH = 300;
+            const scale = Math.min(maxImgW / imgW, maxImgH / imgH);
+            const drawW = Math.max(1, Math.round(imgW * scale));
+            const drawH = Math.max(1, Math.round(imgH * scale));
+            const framePad = 10;
+            const frameW = Math.min(maxImgW + framePad * 2, Math.max(drawW + framePad * 2, 180));
+            const frameH = drawH + framePad * 2;
+            const frameX = Math.floor(sheetX + (sheetW - frameW) / 2);
+            const frameY = cursorY;
+
+            ctx.fillStyle = '#1f2937';
+            roundRectPath(ctx, frameX, frameY, frameW, frameH, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#991b1b';
+            ctx.lineWidth = 3;
+            roundRectPath(ctx, frameX, frameY, frameW, frameH, 12);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            const drawX = Math.floor(frameX + (frameW - drawW) / 2);
+            const drawY = Math.floor(frameY + (frameH - drawH) / 2);
+            ctx.drawImage(imgEl, drawX, drawY, drawW, drawH);
+            ctx.restore();
+
+            cursorY = frameY + frameH + 22;
+        }
+
+        // 6. Newspaper article box with title & message
+        const articleX = padX;
+        const articleW = contentW;
+        const articleY = cursorY;
+        const articleH = Math.max(180, footerY - articleY - 22);
+
+        ctx.fillStyle = '#ffffff';
+        roundRectPath(ctx, articleX, articleY, articleW, articleH, 14);
+        ctx.fill();
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = 2.5;
+        roundRectPath(ctx, articleX, articleY, articleW, articleH, 14);
+        ctx.stroke();
+
+        const textPadX = 28;
+        const textMaxW = articleW - textPadX * 2;
+        let textY = articleY + 46;
+
+        const headline = (ev.title && String(ev.title).trim()) || 'DISASTRO DEL GIORNO';
+        ctx.fillStyle = '#991b1b';
+        ctx.font = 'bold 32px "Segoe UI", Tahoma, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        const titleLines = wrapCanvasLines(ctx, headline, textMaxW, 2);
+        titleLines.forEach((line) => {
+            ctx.fillText(line, articleX + textPadX, textY);
+            textY += 40;
+        });
+
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(articleX + textPadX, textY - 20);
+        ctx.lineTo(articleX + articleW - textPadX, textY - 20);
+        ctx.stroke();
+
+        textY += 16;
+        const bodyText = (ev.message && String(ev.message).trim()) || 'Nessun dettaglio disponibile.';
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '26px "Segoe UI", Tahoma, Arial, sans-serif';
+        const bodyLines = wrapCanvasLines(ctx, bodyText, textMaxW, 6);
+        bodyLines.forEach((line) => {
+            if (textY <= articleY + articleH - 18) {
+                ctx.fillText(line, articleX + textPadX, textY);
+                textY += 34;
+            }
+        });
+
+        return canvas;
+    }
+
     function setToast(message) {
         if (!_modalEl) return;
         const toast = _modalEl.querySelector('.patente-toast');
         if (toast) toast.textContent = message || '';
+    }
+
+    function showToast(message) {
+        setToast(message);
     }
 
     function canvasToPngBlob(canvas) {
@@ -658,26 +1073,62 @@
 
     function downloadCurrentCard() {
         if (!_currentCanvas || typeof document === 'undefined') return false;
+        const filename = _modalMode === 'event' ? 'disastro-tabboz.png' : 'patente-tabbozzo.png';
         try {
             const url = _currentCanvas.toDataURL('image/png');
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'patente-tabbozzo.png';
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             link.remove();
-            setToast('PNG salvato!');
+            showToast('PNG salvato!');
             return true;
         } catch (e) {
-            setToast('Impossibile salvare il PNG.');
+            showToast('Impossibile salvare il PNG.');
             return false;
         }
     }
 
+    async function shareCurrentSfida() {
+        const stats = _currentStats || readLiveStats(
+            typeof document !== 'undefined' ? document : null,
+            typeof localStorage !== 'undefined' ? localStorage : null
+        );
+        const rank = _currentRank || computeTabbozRank(stats);
+        const url = buildSfidaUrl(stats);
+        const text = buildSfidaShareText(stats, rank);
+        const nav = typeof navigator !== 'undefined' ? navigator : null;
+
+        if (nav && typeof nav.share === 'function') {
+            try {
+                await nav.share({ title: 'Sfida Tabboz Mobile', text, url });
+                showToast('Sfida condivisa!');
+                return true;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return false;
+            }
+        }
+
+        if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+            try {
+                await nav.clipboard.writeText(text);
+                showToast('Link sfida copiato!');
+                return true;
+            } catch (e) {}
+        }
+        showToast('Impossibile condividere la sfida.');
+        return false;
+    }
+
     async function shareCurrentCard() {
         if (!_currentCanvas) return;
-        const title = 'Patente del Tabbozzo';
-        const text = buildShareText(_currentStats, _currentRank);
+        const isEvent = _modalMode === 'event';
+        const filename = isEvent ? 'disastro-tabboz.png' : 'patente-tabbozzo.png';
+        const title = isEvent ? 'Disastro del Giorno — Tabboz Simulator' : 'Patente del Tabbozzo';
+        const text = isEvent
+            ? buildEventShareText(_currentEventData, _currentStats)
+            : buildShareText(_currentStats, _currentRank);
         const url = PLAY_URL;
 
         const blob = await canvasToPngBlob(_currentCanvas);
@@ -686,15 +1137,15 @@
         if (nav && typeof nav.share === 'function') {
             try {
                 if (blob && typeof File !== 'undefined' && typeof nav.canShare === 'function') {
-                    const file = new File([blob], 'patente-tabbozzo.png', { type: 'image/png' });
+                    const file = new File([blob], filename, { type: 'image/png' });
                     if (nav.canShare({ files: [file] })) {
                         await nav.share({ files: [file], title, text, url });
-                        setToast('Patente condivisa!');
+                        showToast(isEvent ? 'Disastro condiviso!' : 'Patente condivisa!');
                         return;
                     }
                 }
                 await nav.share({ title, text, url });
-                setToast('Patente condivisa!');
+                showToast(isEvent ? 'Disastro condiviso!' : 'Patente condivisa!');
                 return;
             } catch (err) {
                 if (err && err.name === 'AbortError') return;
@@ -705,13 +1156,13 @@
         if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
             try {
                 await nav.clipboard.writeText(text);
-                setToast('PNG salvato e link copiato!');
+                showToast('PNG salvato e link copiato!');
                 return;
             } catch (e) {
                 // Clipboard blocked; PNG download already completed.
             }
         }
-        setToast('PNG salvato!');
+        showToast('PNG salvato!');
     }
 
     function isOpen() {
@@ -730,11 +1181,17 @@
         _currentCanvas = null;
         _currentStats = null;
         _currentRank = null;
+        _modalMode = 'patente';
+        _currentEventData = null;
     }
 
     function openModal() {
         if (typeof document === 'undefined') return null;
         closeModal();
+
+        if (TM.sfx && typeof TM.sfx.playFanfare === 'function') {
+            TM.sfx.playFanfare();
+        }
 
         const stats = readLiveStats(document, typeof localStorage !== 'undefined' ? localStorage : null);
         const rank = computeTabbozRank(stats);
@@ -776,6 +1233,130 @@
         const canvas = document.createElement('canvas');
         canvas.className = 'patente-preview-canvas';
         renderPatenteCanvas(canvas, stats, avatarCanvas);
+
+        const toast = document.createElement('div');
+        toast.className = 'patente-toast';
+        toast.setAttribute('aria-live', 'polite');
+
+        const actions = document.createElement('div');
+        actions.className = 'patente-actions';
+
+        const btnShare = document.createElement('button');
+        btnShare.type = 'button';
+        btnShare.className = 'mobile-btn primary';
+        btnShare.textContent = '📤 Condividi';
+        btnShare.addEventListener('click', () => {
+            shareCurrentCard();
+        });
+
+        const btnSfida = document.createElement('button');
+        btnSfida.type = 'button';
+        btnSfida.className = 'mobile-btn sfida-btn patente-sfida-btn';
+        btnSfida.textContent = '⚔️ Sfida un amico';
+        btnSfida.addEventListener('click', () => {
+            shareCurrentSfida();
+        });
+
+        const btnDownload = document.createElement('button');
+        btnDownload.type = 'button';
+        btnDownload.className = 'mobile-btn secondary';
+        btnDownload.textContent = '⬇️ Salva PNG';
+        btnDownload.addEventListener('click', () => {
+            downloadCurrentCard();
+        });
+
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'mobile-btn secondary';
+        btnClose.textContent = 'Chiudi';
+        btnClose.addEventListener('click', closeModal);
+
+        actions.appendChild(btnShare);
+        actions.appendChild(btnSfida);
+        actions.appendChild(btnDownload);
+        actions.appendChild(btnClose);
+
+        body.appendChild(canvas);
+        body.appendChild(toast);
+        body.appendChild(actions);
+
+        win.appendChild(titleBar);
+        win.appendChild(body);
+        backdrop.appendChild(win);
+
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) closeModal();
+        });
+
+        _keydownHandler = (e) => {
+            if (e.key === 'Escape' || e.keyCode === 27) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeModal();
+            }
+        };
+        document.addEventListener('keydown', _keydownHandler);
+
+        const mountPoint = document.getElementById('tm-overlays') || document.body;
+        mountPoint.appendChild(backdrop);
+
+        _modalEl = backdrop;
+        _currentCanvas = canvas;
+        _currentStats = stats;
+        _currentRank = rank;
+        _modalMode = 'patente';
+        _currentEventData = null;
+
+        return backdrop;
+    }
+
+    function openEventShareModal(eventData) {
+        if (typeof document === 'undefined') return null;
+        closeModal();
+
+        let storage = null;
+        try {
+            storage = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+        } catch (e) {}
+        const stats = readLiveStats(document, storage);
+        const rank = computeTabbozRank(stats);
+
+        const backdrop = document.createElement('div');
+        backdrop.id = 'event-share-modal';
+        backdrop.className = 'patente-modal-backdrop';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+        backdrop.setAttribute('aria-label', 'Disastro del Giorno');
+
+        const win = document.createElement('div');
+        win.className = 'window patente-modal-window';
+
+        const titleBar = document.createElement('div');
+        titleBar.className = 'title-bar';
+
+        const titleText = document.createElement('div');
+        titleText.className = 'title-bar-text';
+        titleText.textContent = '📰 Disastro del Giorno';
+
+        const titleControls = document.createElement('div');
+        titleControls.className = 'title-bar-controls';
+        const closeX = document.createElement('button');
+        closeX.type = 'button';
+        closeX.className = 'close-btn';
+        closeX.setAttribute('aria-label', 'Chiudi');
+        closeX.textContent = '✕';
+        closeX.addEventListener('click', closeModal);
+        titleControls.appendChild(closeX);
+
+        titleBar.appendChild(titleText);
+        titleBar.appendChild(titleControls);
+
+        const body = document.createElement('div');
+        body.className = 'window-body';
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'patente-preview-canvas event-preview-canvas';
+        renderEventCardCanvas(canvas, eventData, stats);
 
         const toast = document.createElement('div');
         toast.className = 'patente-toast';
@@ -838,6 +1419,8 @@
         _currentCanvas = canvas;
         _currentStats = stats;
         _currentRank = rank;
+        _modalMode = 'event';
+        _currentEventData = eventData || null;
 
         return backdrop;
     }
@@ -851,8 +1434,15 @@
         computeBadges,
         formatDeltaPill,
         buildShareText,
+        encodeSfida,
+        decodeSfida,
+        buildSfidaUrl,
+        buildSfidaShareText,
+        shareCurrentSfida,
         renderPatenteCanvas,
+        renderEventCardCanvas,
         openModal,
+        openEventShareModal,
         closeModal,
         isOpen,
         shareCurrentCard,

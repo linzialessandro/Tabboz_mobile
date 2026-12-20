@@ -799,7 +799,7 @@
     }
 
     function isSaveUi(target) {
-        return !!(target && target.closest && target.closest('#save-manager-modal, .save-manager-floating-btn, #patente-modal, .patente-trigger-btn, .intro-dismiss-btn'));
+        return !!(target && target.closest && target.closest('#save-manager-modal, .save-manager-floating-btn, #patente-modal, #event-share-modal, .patente-trigger-btn, .dashboard-sfx-top-btn, #sfida-banner, .event-share-btn, .intro-dismiss-btn'));
     }
 
     function eventListenerSetup() {
@@ -898,7 +898,7 @@
 
     function onHistoryPop() {
         try {
-            if (document.getElementById('patente-modal') && TM.shareCard && typeof TM.shareCard.closeModal === 'function') {
+            if (TM.shareCard && typeof TM.shareCard.isOpen === 'function' && TM.shareCard.isOpen() && typeof TM.shareCard.closeModal === 'function') {
                 TM.shareCard.closeModal();
                 return;
             }
