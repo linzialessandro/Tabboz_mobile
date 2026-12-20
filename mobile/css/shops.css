@@ -217,6 +217,7 @@
     flex-direction: column !important;
     gap: 14px !important;
     padding: 12px 14px 32px 14px !important;
+    box-sizing: border-box;
 }
 
 .palestra-stats-grid {
