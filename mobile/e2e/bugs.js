@@ -326,6 +326,7 @@ async function assertPalestraFits(page, label) {
         const win = document.querySelector('.window.dlg-89');
         const body = win && win.querySelector('.window-body');
         const view = win && win.querySelector('.mobile-palestra-view');
+        const stats = win && win.querySelector('.palestra-stats-grid');
         const measure = (el) => el ? {
             scrollWidth: el.scrollWidth,
             clientWidth: el.clientWidth
@@ -334,6 +335,7 @@ async function assertPalestraFits(page, label) {
             win: measure(win),
             body: measure(body),
             view: measure(view),
+            stats: measure(stats),
             innerWidth: window.innerWidth
         };
     });
@@ -345,6 +347,14 @@ async function assertPalestraFits(page, label) {
     assert.ok(
         overflow.body && overflow.body.scrollWidth <= overflow.body.clientWidth,
         label + ' Palestra window-body must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    assert.ok(
+        overflow.view && overflow.view.scrollWidth <= overflow.view.clientWidth,
+        label + ' Palestra view must not overflow horizontally: ' + JSON.stringify(overflow)
+    );
+    assert.ok(
+        overflow.stats && overflow.stats.scrollWidth <= overflow.stats.clientWidth,
+        label + ' Palestra stats grid must not overflow horizontally: ' + JSON.stringify(overflow)
     );
     await page.locator('.window.dlg-89 button.control1').tap();
     await page.waitForFunction(() => !document.querySelector('.window.dlg-89'));
@@ -362,7 +372,7 @@ async function assertJobOfferButtonsFit(page, label) {
     await page.locator('.window.dlg-13').waitFor({ state: 'visible' });
 
     let foundLongLabel = false;
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 24; attempt++) {
         const cerca = page.locator('.window.dlg-13 button', { hasText: /Cerca lavoro/ });
         await cerca.scrollIntoViewIfNeeded();
         await cerca.tap();
